@@ -92,6 +92,17 @@ JumpArc JumpArc::KnockbackToEdge(Player* bot, float angle, float speed, float ve
     return bot->GetExactDist(&landing) > MIN_JUMP_SPEED * arc._time ? arc : JumpArc();
 }
 
+namespace
+{
+/// What a bot lands on.
+struct Surface
+{
+    float z;
+    bool isLiquid = false;
+    bool isLava = false;
+};
+}  // namespace
+
 JumpArc JumpArc::Calculate(Player const* bot, WorldPosition const& start, float angle, float speed, float verticalSpeed,
                            float maxDrop, bool isKnocked)
 {
@@ -109,7 +120,8 @@ JumpArc JumpArc::Calculate(Player const* bot, WorldPosition const& start, float 
         start.GetPositionZ() < map->GetGridHeight(start.GetPositionX(), start.GetPositionY()) - UNDER_TERRAIN_DEPTH;
     auto const isFree = [&](G3D::Vector3 const& from, G3D::Vector3 const& to)
     {
-        if (!isUnderTerrain && map->GetGridHeight(to.x, to.y) > to.z + MAX_LEDGE)
+        if ((!isUnderTerrain && map->GetGridHeight(to.x, to.y) > to.z + MAX_LEDGE) ||
+            BotPathGenerator::EntersImpassable(map, from, to))
         {
             return false;
         }
@@ -124,13 +136,6 @@ JumpArc JumpArc::Calculate(Player const* bot, WorldPosition const& start, float 
         }
 
         return true;
-    };
-
-    struct Surface
-    {
-        float z;
-        bool isLiquid = false;
-        bool isLava = false;
     };
 
     // The first surface below a bot that comes from the height `fromZ`.

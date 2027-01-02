@@ -97,6 +97,10 @@ public:
     // From this near a swimmer goes to a place under water in a straight line.
     static constexpr float MAX_DIVE_DISTANCE = 100.0f;
 
+    /// Does a straight line enter ground where nobody may walk? The walking maps leave such ground out, but a jump and
+    /// a dive do not ask them. From inside such ground every way is free, as in the core.
+    static bool EntersImpassable(Map const* map, G3D::Vector3 const& from, G3D::Vector3 const& to);
+
     /// The point on the sea floor when `point` is under water and a little below the ground, otherwise `point`.
     static G3D::Vector3 RaiseToSeaFloor(WorldObject const* source, G3D::Vector3 const& point);
 

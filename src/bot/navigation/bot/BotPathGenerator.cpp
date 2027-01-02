@@ -269,6 +269,12 @@ bool GoesIntoGround(Map const* map, G3D::Vector3 const& start, G3D::Vector3 cons
 }
 }
 
+bool BotPathGenerator::EntersImpassable(Map const* map, G3D::Vector3 const& from, G3D::Vector3 const& to)
+{
+    G3D::Vector3 lastClear = to;
+    return map->StopBeforeImpassable(from.x, from.y, from.z, lastClear.x, lastClear.y, lastClear.z);
+}
+
 // Most quest objects under water lie a little below the ground. cmangos still counts that as water
 // (GridMap::getLiquidStatus); for this core there is no water there, so a bot would not dive to them.
 G3D::Vector3 BotPathGenerator::RaiseToSeaFloor(WorldObject const* source, G3D::Vector3 const& point)
@@ -635,7 +641,7 @@ void BotPathGenerator::BuildPathWithDive(G3D::Vector3 const& startPos, G3D::Vect
     // has no way into it, and cmangos moves each bot in the water in a straight line without a check.
     auto const isFree = [&](G3D::Vector3 const& from)
     {
-        return !GoesIntoGround(map, from, endPos) &&
+        return !GoesIntoGround(map, from, endPos) && !EntersImpassable(map, from, endPos) &&
                ((from - endPos).xy().length() < DIVE_DOWN_RANGE ||
                 map->isInLineOfSight(from.x, from.y, from.z, endPos.x, endPos.y, endPos.z, phaseMask,
                                      LINEOFSIGHT_CHECK_VMAP, VMAP::ModelIgnoreFlags::Nothing));
@@ -683,7 +689,8 @@ void BotPathGenerator::BuildPathWithDive(G3D::Vector3 const& startPos, G3D::Vect
 }
 
 // The open sea has no navmesh. As in cmangos (ResolveMovePath, PathFinder::BuildPolyPath) a bot swims from there to a
-// goal that is near in a straight line, also through an island or the coast. To a goal farther away there is no path.
+// goal that is near in a straight line, also through an island, the coast or ground where nobody may walk: this is the
+// last way out for a bot at sea. To a goal farther away there is no path.
 void BotPathGenerator::BuildPathFromOpenSea(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos)
 {
     Unit const* sourceUnit = _source->ToUnit();
@@ -1846,17 +1853,23 @@ NavTerrain BotPathGenerator::GetNavTerrain(float x, float y, float z) const
         return NAV_GROUND;
     }
 
-    switch (liquidData.Flags)
+    // Each mark by itself: deep sea has two, ocean and dark water.
+    if (liquidData.Flags & (MAP_LIQUID_TYPE_WATER | MAP_LIQUID_TYPE_OCEAN))
     {
-        case MAP_LIQUID_TYPE_WATER:
-        case MAP_LIQUID_TYPE_OCEAN:
-            return NAV_WATER;
-        case MAP_LIQUID_TYPE_MAGMA:
-        case MAP_LIQUID_TYPE_SLIME:
-            return NAV_MAGMA;
-        default:
-            return NAV_GROUND;
+        return NAV_WATER;
     }
+
+    if (liquidData.Flags & MAP_LIQUID_TYPE_MAGMA)
+    {
+        return NAV_MAGMA;
+    }
+
+    if (liquidData.Flags & MAP_LIQUID_TYPE_SLIME)
+    {
+        return NAV_SLIME;
+    }
+
+    return NAV_GROUND;
 }
 
 bool BotPathGenerator::HaveTile(G3D::Vector3 const& p) const
