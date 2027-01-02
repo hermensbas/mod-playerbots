@@ -2314,6 +2314,44 @@ void PlayerbotAI::ChangeEngineOnNonCombat()
     }
 }
 
+void PlayerbotAI::TakeOverPosture(Player* master)
+{
+    if (IsSafe(master) && master->IsInWorld())
+    {
+        float distance = ServerFacade::instance().GetDistance2d(bot, master);
+
+        // A SelfBot is its own master: it would copy the walking from itself, and never run again.
+        if (master != bot && master->m_movementInfo.HasMovementFlag(MOVEMENTFLAG_WALKING) && distance < 20.0f)
+        {
+            bot->m_movementInfo.AddMovementFlag(MOVEMENTFLAG_WALKING);
+        }
+        else
+        {
+            bot->m_movementInfo.RemoveMovementFlag(MOVEMENTFLAG_WALKING);
+        }
+
+        if (master->IsSitState() && nextAICheckDelay < 1000)
+        {
+            if (!bot->isMoving() && distance < 10.0f)
+            {
+                bot->SetStandState(UNIT_STAND_STATE_SIT);
+            }
+        }
+        else if (nextAICheckDelay < 1000)
+        {
+            bot->SetStandState(UNIT_STAND_STATE_STAND);
+        }
+    }
+    else if (bot->m_movementInfo.HasMovementFlag(MOVEMENTFLAG_WALKING))
+    {
+        bot->m_movementInfo.RemoveMovementFlag(MOVEMENTFLAG_WALKING);
+    }
+    else if (nextAICheckDelay < 1000 && bot->IsSitState() && (bot->IsInCombat() || !rpgInfo.IsHangingAround()))
+    {
+        bot->SetStandState(UNIT_STAND_STATE_STAND);
+    }
+}
+
 void PlayerbotAI::DoNextAction(bool min)
 {
     // Blink, Shadowstep and the like are near teleports: they do not stop the bots of a player.
@@ -2419,39 +2457,7 @@ void PlayerbotAI::DoNextAction(bool min)
         bot->ToggleAFK();
     }
 
-    if (IsSafe(master) && master->IsInWorld())
-    {
-        float distance = ServerFacade::instance().GetDistance2d(bot, master);
-
-        if (master->m_movementInfo.HasMovementFlag(MOVEMENTFLAG_WALKING) && distance < 20.0f)
-        {
-            bot->m_movementInfo.AddMovementFlag(MOVEMENTFLAG_WALKING);
-        }
-        else
-        {
-            bot->m_movementInfo.RemoveMovementFlag(MOVEMENTFLAG_WALKING);
-        }
-
-        if (master->IsSitState() && nextAICheckDelay < 1000)
-        {
-            if (!bot->isMoving() && distance < 10.0f)
-            {
-                bot->SetStandState(UNIT_STAND_STATE_SIT);
-            }
-        }
-        else if (nextAICheckDelay < 1000)
-        {
-            bot->SetStandState(UNIT_STAND_STATE_STAND);
-        }
-    }
-    else if (bot->m_movementInfo.HasMovementFlag(MOVEMENTFLAG_WALKING))
-    {
-        bot->m_movementInfo.RemoveMovementFlag(MOVEMENTFLAG_WALKING);
-    }
-    else if (nextAICheckDelay < 1000 && bot->IsSitState() && (bot->IsInCombat() || !rpgInfo.IsHangingAround()))
-    {
-        bot->SetStandState(UNIT_STAND_STATE_STAND);
-    }
+    TakeOverPosture(master);
 
     bool hasMountAura = bot->HasAuraType(SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED) ||
                         bot->HasAuraType(SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED);

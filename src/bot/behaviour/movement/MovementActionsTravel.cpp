@@ -1321,7 +1321,7 @@ bool MovementAction::JourneyTo(WorldPosition const& endPos, bool idle, bool reac
     bool masterWalking = false;
     if (sPlayerbotAIConfig.WalkDistance)
     {
-        if (Player* master = botAI->GetMaster(); botAI->IsSafe(master))
+        if (Player* master = botAI->GetMaster(); master != bot && botAI->IsSafe(master))
         {
             if (bot->IsFriendlyTo(master) && master->HasUnitMovementFlag(MOVEMENTFLAG_WALKING) &&
                 bot->GetExactDist2d(master) < sPlayerbotAIConfig.WalkDistance)

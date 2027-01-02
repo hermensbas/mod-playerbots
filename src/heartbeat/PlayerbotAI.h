@@ -1091,6 +1091,8 @@ private:
     /// Looks after the cast that is going on.
     /// @return true when the bot has to wait for it
     bool UpdateCurrentSpell();
+    /// Walks, sits and stands like its master, when the master is near.
+    void TakeOverPosture(Player* master);
     /// Gets on a ship or a lift when the bot stands on it, and off it again.
     void UpdateTransport(uint32 elapsed);
 
