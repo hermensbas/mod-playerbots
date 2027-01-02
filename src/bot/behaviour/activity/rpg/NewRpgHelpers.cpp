@@ -1063,8 +1063,9 @@ static bool DropQuest(PlayerbotAI* botAI, uint16 slot, Quest const* quest, Quest
     return true;
 }
 
-// CleanQuestLogAction of cmangos: the fuller the log, the more goes, the oldest first. First grey quests and those far
-// above the bot, then quests without progress, with progress, and at last finished ones. Never a class quest.
+// CleanQuestLogAction of cmangos: the fuller the log, the more goes. First grey quests and those far above the bot,
+// then quests without progress, with progress, and at last finished ones. Of each kind first those without a place that
+// we know, then the oldest. Never a class quest.
 void CleanQuestLog(PlayerbotAI* botAI)
 {
     Player* bot = botAI->GetBot();
@@ -1075,6 +1076,7 @@ void CleanQuestLog(PlayerbotAI* botAI)
     }
 
     constexpr int32 LEVELS_ABOVE = 5;
+    bool const hasPlayer = botAI->HasGameClientMaster();
     GuildOrderPtr const order = botAI->GetAiObjectContext()->GetValue<GuildOrderPtr>("guild order")->Get();
     std::vector<uint16> slots;
     size_t remaining = 0;
@@ -1094,12 +1096,15 @@ void CleanQuestLog(PlayerbotAI* botAI)
     {
         Acore::Containers::RandomShuffle(slots);
         // In cmangos only random, and then one in four goes within a minute after the bot took it. Those that it has
-        // longest are often the ones that it cannot do. Before these go the quests that hardly any bot ever finishes.
+        // longest are often the ones that it cannot do. Before these go the quests that hardly any bot ever finishes,
+        // but with a player it can work out.
         std::ranges::stable_sort(slots, {},
                                  [&](uint16 slot)
                                  {
                                      uint32 const questId = bot->GetQuestSlotQuestId(slot);
-                                     return std::pair(HasPlaceForEachPart(questId), since[questId]);
+                                     bool const isHopeful = hasPlayer || HasPlaceForEachPart(questId) ||
+                                                            bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE;
+                                     return std::pair(isHopeful, since[questId]);
                                  });
         std::erase_if(
             slots,
