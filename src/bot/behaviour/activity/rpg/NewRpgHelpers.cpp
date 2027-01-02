@@ -1030,6 +1030,39 @@ bool CountsAs(uint32 creatureEntry, uint32 questEntry)
                            std::end(creature->KillCredit);
 }
 
+/// Takes a quest out of the log. False when the core keeps it.
+static bool DropQuest(PlayerbotAI* botAI, uint16 slot, Quest const* quest, QuestDropReason reason)
+{
+    Player* bot = botAI->GetBot();
+    LOG_DEBUG("playerbots", "[New RPG] {} (level {}) drops quest {} (level {}): {}, {} of it done", bot->GetName(),
+              bot->GetLevel(), quest->GetQuestId(), bot->GetQuestLevel(quest), QuestDropReasonName(reason),
+              GetQuestProgress(bot, quest->GetQuestId()));
+    WorldPacket packet(CMSG_QUESTLOG_REMOVE_QUEST);
+    packet << (uint8)slot;
+    WorldPackets::Quest::QuestLogRemoveQuest removeQuest(std::move(packet));
+    removeQuest.Read();
+    bot->GetSession()->HandleQuestLogRemoveQuest(removeQuest);
+    if (bot->GetQuestSlotQuestId(slot))
+    {
+        return false;
+    }
+
+    botAI->RecordQuestDropped(quest->GetQuestId(), reason);
+    // The one who gives it can stand next to the bot, and it would take and drop it in a loop. The bots of a player
+    // take what the player wants.
+    if (!botAI->HasGameClientMaster())
+    {
+        botAI->BlockQuest(quest->GetQuestId(), QUEST_BLOCK_NO_PROGRESS);
+    }
+    else
+    {
+        botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+            "new_rpg_quest_dropped", "Quest dropped %quest", {{"%quest", ChatHelper::FormatQuest(quest)}}));
+    }
+
+    return true;
+}
+
 // CleanQuestLogAction of cmangos: the fuller the log, the more goes, the oldest first. First grey quests and those far
 // above the bot, then quests without progress, with progress, and at last finished ones. Never a class quest.
 void CleanQuestLog(PlayerbotAI* botAI)
@@ -1041,7 +1074,6 @@ void CleanQuestLog(PlayerbotAI* botAI)
         return;
     }
 
-    bool const isPlayersBot = botAI->HasGameClientMaster();
     constexpr int32 LEVELS_ABOVE = 5;
     GuildOrderPtr const order = botAI->GetAiObjectContext()->GetValue<GuildOrderPtr>("guild order")->Get();
     std::vector<uint16> slots;
@@ -1057,35 +1089,6 @@ void CleanQuestLog(PlayerbotAI* botAI)
         }
     }
 
-    auto const dropSlot = [&](uint16 slot, Quest const* quest, QuestDropReason reason)
-    {
-        LOG_DEBUG("playerbots", "[New RPG] {} drop quest {}", bot->GetName(), quest->GetQuestId());
-        WorldPacket packet(CMSG_QUESTLOG_REMOVE_QUEST);
-        packet << (uint8)slot;
-        WorldPackets::Quest::QuestLogRemoveQuest removeQuest(std::move(packet));
-        removeQuest.Read();
-        bot->GetSession()->HandleQuestLogRemoveQuest(removeQuest);
-        if (bot->GetQuestSlotQuestId(slot))
-        {
-            return false;
-        }
-
-        botAI->RecordQuestDropped(quest->GetQuestId(), reason);
-        // The one who gives it can stand next to the bot, and it would take and drop it in a loop. The bots of a player
-        // take what the player wants.
-        if (!isPlayersBot)
-        {
-            botAI->BlockQuest(quest->GetQuestId(), QUEST_BLOCK_NO_PROGRESS);
-        }
-        else
-        {
-            botAI->TellMasterNoFacing(PlayerbotTextMgr::instance().GetBotTextOrDefault(
-                "new_rpg_quest_dropped", "Quest dropped %quest", {{"%quest", ChatHelper::FormatQuest(quest)}}));
-        }
-
-        return true;
-    };
-
     // Until `limit` quests are left.
     auto const drop = [&](size_t limit, bool isNormalToo, bool hasProgressToo, bool isCompleteToo)
     {
@@ -1093,43 +1096,43 @@ void CleanQuestLog(PlayerbotAI* botAI)
         // In cmangos only random, and then one in four goes within a minute after the bot took it. Those that it has
         // longest are often the ones that it cannot do.
         std::ranges::stable_sort(slots, {}, [&](uint16 slot) { return since[bot->GetQuestSlotQuestId(slot)]; });
-        std::erase_if(slots,
-                      [&](uint16 slot)
-                      {
-                          Quest const* quest = sObjectMgr->GetQuestTemplate(bot->GetQuestSlotQuestId(slot));
-                          QuestStatus const status =
-                              quest ? bot->GetQuestStatus(quest->GetQuestId()) : QUEST_STATUS_NONE;
-                          if (!quest || remaining <= limit || quest->GetRequiredClasses() ||
-                              (order && order->questId == quest->GetQuestId()))
-                          {
-                              return false;
-                          }
+        std::erase_if(
+            slots,
+            [&](uint16 slot)
+            {
+                Quest const* quest = sObjectMgr->GetQuestTemplate(bot->GetQuestSlotQuestId(slot));
+                QuestStatus const status = quest ? bot->GetQuestStatus(quest->GetQuestId()) : QUEST_STATUS_NONE;
+                if (!quest || remaining <= limit || quest->GetRequiredClasses() ||
+                    (order && order->questId == quest->GetQuestId()))
+                {
+                    return false;
+                }
 
-                          int32 const level = bot->GetLevel();
-                          int32 const questLevel = bot->GetQuestLevel(quest);
-                          int32 const lowLevelDiff = sWorld->getIntConfig(CONFIG_QUEST_LOW_LEVEL_HIDE_DIFF);
-                          bool const isGrey = lowLevelDiff >= 0 && level > questLevel + lowLevelDiff;
-                          bool const isRed = questLevel >= level + LEVELS_ABOVE;
-                          if (isGrey ? isNormalToo : !isRed && !isNormalToo)
-                          {
-                              return false;
-                          }
+                int32 const level = bot->GetLevel();
+                int32 const questLevel = bot->GetQuestLevel(quest);
+                int32 const lowLevelDiff = sWorld->getIntConfig(CONFIG_QUEST_LOW_LEVEL_HIDE_DIFF);
+                bool const isGrey = lowLevelDiff >= 0 && level > questLevel + lowLevelDiff;
+                bool const isRed = questLevel >= level + LEVELS_ABOVE;
+                if (isGrey ? isNormalToo : !isRed && !isNormalToo)
+                {
+                    return false;
+                }
 
-                          if ((!isCompleteToo && status == QUEST_STATUS_COMPLETE) ||
-                              (!hasProgressToo &&
-                               (status == QUEST_STATUS_COMPLETE || GetQuestProgress(bot, quest->GetQuestId()))))
-                          {
-                              return false;
-                          }
+                if ((!isCompleteToo && status == QUEST_STATUS_COMPLETE) ||
+                    (!hasProgressToo &&
+                     (status == QUEST_STATUS_COMPLETE || GetQuestProgress(bot, quest->GetQuestId()))))
+                {
+                    return false;
+                }
 
-                          if (!dropSlot(slot, quest, isGrey ? QuestDropReason::Trivial : QuestDropReason::LogFull))
-                          {
-                              return false;
-                          }
+                if (!DropQuest(botAI, slot, quest, isGrey ? QuestDropReason::Trivial : QuestDropReason::LogFull))
+                {
+                    return false;
+                }
 
-                          --remaining;
-                          return true;
-                      });
+                --remaining;
+                return true;
+            });
     };
 
     std::erase_if(slots,
@@ -1138,7 +1141,7 @@ void CleanQuestLog(PlayerbotAI* botAI)
                       uint32 const questId = bot->GetQuestSlotQuestId(slot);
                       Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
                       return quest && bot->GetQuestStatus(questId) == QUEST_STATUS_FAILED &&
-                             dropSlot(slot, quest, QuestDropReason::Failed);
+                             DropQuest(botAI, slot, quest, QuestDropReason::Failed);
                   });
 
     remaining = slots.size();
@@ -1180,7 +1183,7 @@ void CleanQuestLog(PlayerbotAI* botAI)
         {
             Quest const* quest = sObjectMgr->GetQuestTemplate(bot->GetQuestSlotQuestId(slots[i]));
             if (quest && (isClassQuestToo || !quest->GetRequiredClasses()) &&
-                dropSlot(slots[i], quest, QuestDropReason::LogFull))
+                DropQuest(botAI, slots[i], quest, QuestDropReason::LogFull))
             {
                 --remaining;
             }
