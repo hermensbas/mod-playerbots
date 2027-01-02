@@ -4853,7 +4853,7 @@ struct ManualNode
 // Nodes for places that the generation does not find. The first 32 come from cmangos. The others are ours: a bot
 // that starts at any other node does not get to the quest places around them. Each one is on open ground, away from
 // enemies.
-constexpr std::array<ManualNode, 142> MANUAL_NODES = {{
+constexpr std::array<ManualNode, 158> MANUAL_NODES = {{
     {0, -10416.45f, -3832.53f, -36.92f, "c1-Sunken Temple"},
     {0, -10408.70f, -3834.29f, -44.69f, "c2-Sunken Temple"},
     {0, -10325.23f, -3865.86f, -44.45f, "c3-Sunken Temple"},
@@ -4907,6 +4907,11 @@ constexpr std::array<ManualNode, 142> MANUAL_NODES = {{
     {0, -6481.45f, 319.67f, 375.14f, "c1-Dun Morogh Coldridge Valley"},
     {0, 1423.28f, 548.80f, 45.05f, "c1-Silverpine Forest The Shining Strand"},
     {0, 2765.87f, 1174.05f, 5.28f, "c1-Tirisfal Glades"},
+    {0, -8677.81f, 636.59f, 97.63f, "c1-Stormwind City"},
+    {0, -10620.69f, -3323.24f, -6.70f, "c1-Swamp of Sorrows Stonard"},
+    {0, -1812.40f, -1795.07f, 57.24f, "c2-Arathi Highlands"},
+    {0, -14612.93f, 369.33f, 3.95f, "c2-Stranglethorn Vale Wild Shore"},
+    {0, -6938.60f, -1443.33f, 255.64f, "c2-Searing Gorge The Cauldron"},
     {1, -1063.60f, 469.69f, 24.48f, "c1-Mulgore"},
     {1, -7435.56f, 1377.64f, -83.79f, "c1-Silithus HiveZora"},
     {1, 5242.67f, -4784.00f, 690.54f, "c1-Winterspring Frostwhisper Gorge"},
@@ -4938,6 +4943,10 @@ constexpr std::array<ManualNode, 142> MANUAL_NODES = {{
     {1, -5175.56f, -2180.44f, 94.01f, "c1-Thousand Needles Darkcloud Pinnacle"},
     {1, -5541.33f, 2288.00f, 4.47f, "c1-Feralas The Forgotten Coast"},
     {1, 3573.87f, -5321.29f, 132.05f, "c2-Azshara Temple of Zin-Malor"},
+    {1, -1107.04f, 296.45f, 39.27f, "c3-Mulgore"},
+    {1, 3222.93f, -4065.87f, 44.59f, "c1-Ashenvale Southfury River"},
+    {1, -668.27f, 630.18f, 143.11f, "c1-Desolace"},
+    {1, 7282.13f, -368.09f, 5.54f, "c1-Darkshore Cliffspring River"},
     {530, -730.67f, 3834.67f, 97.07f, "c1-Hellfire Peninsula"},
     {530, -709.39f, 2729.81f, 13.79f, "c1-Hellfire Peninsula Honor Hold"},
     {530, 1749.53f, 5423.47f, 154.64f, "c1-Blades Edge Mountains Deaths Door"},
@@ -4963,6 +4972,7 @@ constexpr std::array<ManualNode, 142> MANUAL_NODES = {{
     {530, 10655.50f, -6208.57f, 44.81f, "c1-Eversong Woods Sunstrider Isle"},
     {530, 3643.42f, 6545.33f, 155.27f, "c1-Blades Edge Mountains Grishnath"},
     {530, 4614.70f, 2432.73f, 195.26f, "c1-Netherstorm Ruins of Farahlon"},
+    {530, 329.44f, 6623.16f, 19.29f, "c2-Zangarmarsh"},
     {571, 5722.67f, 2160.00f, 504.60f, "c1-Icecrown Icecrown Citadel"},
     {571, 2701.91f, -3509.80f, 161.48f, "c1-Howling Fjord Gjalerbron"},
     {571, 2447.68f, -3666.40f, 161.58f, "c2-Howling Fjord Gjalerbron"},
@@ -4996,6 +5006,12 @@ constexpr std::array<ManualNode, 142> MANUAL_NODES = {{
     {571, 550.42f, -4583.87f, 204.67f, "c1-Howling Fjord New Agamand"},
     {571, 8205.82f, -307.02f, 967.60f, "c1-The Storm Peaks Narvirs Cradle"},
     {571, 912.09f, -2897.09f, 59.34f, "c1-Howling Fjord The Isle of Spears"},
+    {571, 3317.77f, -5141.73f, 322.72f, "c3-Grizzly Hills Dun Argol"},
+    {571, 8018.80f, -431.97f, 939.14f, "c2-The Storm Peaks Narvirs Cradle"},
+    {571, 6424.52f, 2875.56f, 580.35f, "c4-Icecrown"},
+    {571, 7961.49f, -689.33f, 985.16f, "c2-The Storm Peaks"},
+    {571, 3490.93f, -5257.97f, 178.90f, "c1-Grizzly Hills"},
+    {571, 400.75f, -4994.21f, 248.39f, "c1-Howling Fjord"},
 }};
 }  // namespace
 
