@@ -5,6 +5,7 @@
  */
 
 #include "PlayerbotMgr.h"
+#include "AccountMgr.h"
 #include "BotMovementFlags.h"
 #include "BroadcastHelper.h"
 #include "ChannelMgr.h"
@@ -13,6 +14,7 @@
 #include "Config.h"
 #include "Containers.h"
 #include "DatabaseEnv.h"
+#include "DBCStores.h"
 #include "Define.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -29,10 +31,12 @@
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 #include "PlayerbotsDatabase.h"
+#include "PlayerMovementMgr.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
 #include "UseItemAction.h"
 #include "UseMeetingStoneAction.h"
+#include "WorldConfig.h"
 #include "WorldSession.h"
 #include "WorldSessionMgr.h"
 #include "World.h"
@@ -370,7 +374,7 @@ void PlayerbotHolder::UpdateSessions()
         Player* const bot = itr->second;
         // Nothing else drives a headless session's async query, transaction and holder callbacks
         bot->GetSession()->ProcessQueryCallbacks();
-        if (bot->IsBeingTeleported())
+        if (bot->GetMovementMgr().IsBeingTeleported())
         {
             PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
             if (botAI)
@@ -538,7 +542,7 @@ void PlayerbotHolder::DisablePlayerBot(ObjectGuid guid)
         botAI->TellMaster(PlayerbotTextMgr::instance().GetBotTextOrDefault("goodbye", "Goodbye!", {}));
 
         // A bot in transfer can be without a map, and resetting its movement needs one.
-        if (bot->IsInWorld() && !bot->IsBeingTeleported())
+        if (bot->IsInWorld() && !bot->GetMovementMgr().IsBeingTeleported())
         {
             bot->StopMoving();
             bot->GetMotionMaster()->Clear();

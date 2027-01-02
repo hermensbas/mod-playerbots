@@ -35,6 +35,7 @@
 #include "StartDuelAction.h"
 #include "Timer.h"
 #include "TravelMgr.h"
+#include "World.h"
 #include <algorithm>
 #include <set>
 #include <sstream>

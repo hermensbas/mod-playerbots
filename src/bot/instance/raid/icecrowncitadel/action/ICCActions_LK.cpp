@@ -12,6 +12,7 @@
 #include "NearestNpcsValue.h"
 #include "ObjectAccessor.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "RtiValue.h"
 #include "Vehicle.h"
 
@@ -659,7 +660,7 @@ bool IccLichKingWinterAction::FixPlatformPosition()
 {
     if (std::abs(bot->GetPositionZ() - PLATFORM_Z) > 1.0f)
     {
-        bot->TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
+        bot->GetMovementMgr().TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
                         PLATFORM_Z, bot->GetOrientation());
         return true;
     }
@@ -2058,10 +2059,10 @@ bool IccLichKingAddsAction::HandleTeleportationFixes(Difficulty diff, Unit* tere
         Unit* anchor = mainTank ? static_cast<Unit*>(mainTank) : static_cast<Unit*>(assistTank);
 
         if (anchor)
-            bot->TeleportTo(bot->GetMapId(), anchor->GetPositionX(), anchor->GetPositionY(),
+            bot->GetMovementMgr().TeleportTo(bot->GetMapId(), anchor->GetPositionX(), anchor->GetPositionY(),
                             anchor->GetPositionZ(), bot->GetOrientation());
         else
-            bot->TeleportTo(bot->GetMapId(),
+            bot->GetMovementMgr().TeleportTo(bot->GetMapId(),
                             ICC_LICH_KING_ADDS_POSITION.GetPositionX(),
                             ICC_LICH_KING_ADDS_POSITION.GetPositionY(),
                             ICC_LICH_KING_ADDS_POSITION.GetPositionZ(),
@@ -2074,7 +2075,7 @@ bool IccLichKingAddsAction::HandleTeleportationFixes(Difficulty diff, Unit* tere
         !botAI->GetAura("Harvest Souls", bot, false, false) &&
         std::abs(bot->GetPositionZ() - PLATFORM_Z) > MAX_Z_DIFF)
     {
-        bot->TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
+        bot->GetMovementMgr().TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
                         PLATFORM_Z, bot->GetOrientation());
         return true;
     }
@@ -2099,7 +2100,7 @@ bool IccLichKingAddsAction::HandleTeleportationFixes(Difficulty diff, Unit* tere
             }
         }
         Unit* anchor = mainTank ? static_cast<Unit*>(mainTank) : terenas;
-        bot->TeleportTo(bot->GetMapId(), anchor->GetPositionX(), anchor->GetPositionY(),
+        bot->GetMovementMgr().TeleportTo(bot->GetMapId(), anchor->GetPositionX(), anchor->GetPositionY(),
                         SPIRIT_Z, bot->GetOrientation());
         return true;
     }
@@ -2143,7 +2144,7 @@ bool IccLichKingSpiritBombAction::Execute(Event)
     static constexpr float SPIRIT_Z_TOLERANCE = 5.0f;
     if (std::abs(bot->GetPositionZ() - SPIRIT_Z) > SPIRIT_Z_TOLERANCE)
     {
-        bot->TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
+        bot->GetMovementMgr().TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
                         SPIRIT_Z, bot->GetOrientation());
         return true;
     }

@@ -6,6 +6,7 @@
 
 #include "WorldBuffAction.h"
 #include "AiFactory.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "Playerbots.h"
 

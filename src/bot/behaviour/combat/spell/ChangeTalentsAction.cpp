@@ -15,6 +15,8 @@
 #include "PlayerbotFactory.h"
 #include "PlayerbotRepository.h"
 #include "RandomPlayerbotMgr.h"
+#include "World.h"
+#include "WorldConfig.h"
 
 void ChangeTalentsAction::ResetForNewBuild()
 {

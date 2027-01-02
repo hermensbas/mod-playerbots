@@ -25,6 +25,8 @@
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
 #include "StringConvert.h"
+#include "World.h"
+#include "WorldConfig.h"
 #include "WorldSession.h"
 #include <algorithm>
 #include <cstring>

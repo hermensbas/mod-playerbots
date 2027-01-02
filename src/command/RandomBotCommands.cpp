@@ -31,6 +31,7 @@
 #include "TravelNode.h"
 #include "UpdateTime.h"
 #include "World.h"
+#include "WorldConfig.h"
 #include <algorithm>
 #include <cstdlib>
 #include <ctime>

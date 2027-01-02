@@ -5,6 +5,7 @@
  */
 
 #include "CheckMountStateAction.h"
+#include "MoveSpline.h"
 #include "PlayerbotsDatabase.h"
 #include "AreaDefines.h"
 #include "BattleGroundTactics.h"

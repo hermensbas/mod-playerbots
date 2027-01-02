@@ -12,12 +12,14 @@
 #include "GenericBuffUtils.h"
 #include "ItemVisitors.h"
 #include "LastSpellCastValue.h"
+#include "MoveSpline.h"
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "MovementActions.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "UseItemAction.h"
 #include "PositionValue.h"
 #include "PullStrategy.h"
@@ -90,7 +92,7 @@ bool PanicTrigger::IsActive()
 // cmangos OutNumberedTrigger::IsActive.
 bool OutnumberedTrigger::IsActive()
 {
-    if (!bot->IsInWorld() || bot->IsBeingTeleported() || bot->GetMap()->IsDungeon())
+    if (!bot->IsInWorld() || bot->GetMovementMgr().IsBeingTeleported() || bot->GetMap()->IsDungeon())
     {
         return false;
     }

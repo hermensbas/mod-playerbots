@@ -11,6 +11,7 @@
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "Unit.h"
 #include "VoATriggers.h"
 
@@ -181,7 +182,7 @@ bool EmalonOverchargeAction::isUseful()
 
 bool EmalonFallFromFloorAction::Execute(Event /*event*/)
 {
-    return bot->TeleportTo(bot->GetMapId(), VOA_EMALON_RESTORE_POSITION.GetPositionX(),
+    return bot->GetMovementMgr().TeleportTo(bot->GetMapId(), VOA_EMALON_RESTORE_POSITION.GetPositionX(),
                            VOA_EMALON_RESTORE_POSITION.GetPositionY(), VOA_EMALON_RESTORE_POSITION.GetPositionZ(),
                            VOA_EMALON_RESTORE_POSITION.GetOrientation());
 }

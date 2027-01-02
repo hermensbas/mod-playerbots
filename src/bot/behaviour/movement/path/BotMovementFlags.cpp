@@ -13,6 +13,7 @@
 #include "MoveSplineInit.h"
 #include "Player.h"
 #include "PlayerbotAIConfig.h"
+#include "PlayerMovementMgr.h"
 #include "SpellAuraEffects.h"
 #include "TravelMgr.h"
 #include "WorldPacket.h"
@@ -233,7 +234,7 @@ void BotMovementFlags::PutOnGround(Player* bot)
 
     // The core can send a bot away at the login, from a dungeon that it may not enter. This teleport would take the
     // place of that one.
-    if (!bot->IsInWorld() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetTransport())
+    if (!bot->IsInWorld() || bot->GetMovementMgr().IsBeingTeleported() || bot->IsInFlight() || bot->GetTransport())
     {
         return;
     }

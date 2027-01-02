@@ -5,6 +5,7 @@
  */
 
 #include "ReleaseSpiritAction.h"
+#include "Battleground.h"
 #include "Corpse.h"
 #include "Event.h"
 #include "GameGraveyard.h"
@@ -14,6 +15,7 @@
 #include "ObjectGuid.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "ServerFacade.h"
 
 // ReleaseSpiritAction implementation
@@ -147,8 +149,8 @@ void AutoReleaseSpiritAction::HandleBattlegroundSpiritHealer()
 
         // Teleport to nearest friendly Spirit Healer when not currently in range of one.
         bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-        bot->TeleportTo(bot->GetMapId(), spiritHealer->GetPositionX(), spiritHealer->GetPositionY(),
-                        spiritHealer->GetPositionZ(), 0.f);
+        bot->GetMovementMgr().TeleportTo(bot->GetMapId(), spiritHealer->GetPositionX(), spiritHealer->GetPositionY(),
+                                         spiritHealer->GetPositionZ(), 0.f);
         RESET_AI_VALUE(bool, "combat::self target");
         RESET_AI_VALUE(WorldPosition, "current position");
     }

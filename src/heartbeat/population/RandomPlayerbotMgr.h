@@ -8,6 +8,7 @@
 #define PLAYERBOTS_RANDOMPLAYERBOTMGR_H
 
 #include "AsyncCallbackProcessor.h"
+#include "DatabaseEnv.h"
 #include "DatabaseEnvFwd.h"
 #include "GameTime.h"
 #include "NewRpgInfo.h"

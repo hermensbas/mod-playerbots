@@ -18,6 +18,7 @@
 
 #include "AhCatalog.h"
 #include "AuctionHouseMgr.h"
+#include "DatabaseEnv.h"
 #include "ObjectGuid.h"
 
 /// One auction, for a bot that looks what there is to buy.

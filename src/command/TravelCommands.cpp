@@ -5,6 +5,7 @@
  */
 
 #include "Chat.h"
+#include "Log.h"
 #include "Player.h"
 #include "PlayerbotCommandHelp.h"
 #include "PlayerbotCommands.h"

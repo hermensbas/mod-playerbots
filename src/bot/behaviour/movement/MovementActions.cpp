@@ -33,6 +33,7 @@
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotRepository.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "Position.h"
 #include "PositionValue.h"
 #include "Random.h"
@@ -49,6 +50,8 @@
 #include "Vehicle.h"
 #include "WaypointMovementGenerator.h"
 #include "G3D/Vector3.h"
+#include "World.h"
+#include "WorldConfig.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -165,7 +168,7 @@ float GetFallDamagePct(JumpArc const& arc)
         return 0.0f;
     }
 
-    return std::max(0.0f, 1.8f * arc.GetFallHeight() - 24.26f) * sWorld->getRate(RATE_DAMAGE_FALL);
+    return std::max(0.0f, 1.8f * arc.GetFallHeight() - 24.26f) * sWorld->getFloatConfig(RATE_DAMAGE_FALL);
 }
 }  // namespace
 
@@ -2558,7 +2561,7 @@ bool SetFacingTargetAction::isUseful()
 bool SetFacingTargetAction::isPossible()
 {
     if (bot->isFrozen() || bot->IsPolymorphed() || (bot->isDead() && !bot->HasPlayerFlag(PLAYER_FLAGS_GHOST)) ||
-        bot->IsBeingTeleported() || bot->HasConfuseAura() || bot->IsCharmed() || bot->HasStunAura() ||
+        bot->GetMovementMgr().IsBeingTeleported() || bot->HasConfuseAura() || bot->IsCharmed() || bot->HasStunAura() ||
         bot->IsInFlight() || bot->HasUnitState(UNIT_STATE_LOST_CONTROL))
     {
         return false;

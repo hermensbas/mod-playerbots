@@ -6,6 +6,7 @@
 
 #include "ChatFilter.h"
 #include "AiFactory.h"
+#include "DBCStores.h"
 #include "Group.h"
 #include "GuildMgr.h"
 #include "GuildOrderMgr.h"

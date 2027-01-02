@@ -15,6 +15,7 @@
 #include "MovementTypedefs.h"
 #include "Player.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include <algorithm>
 #include <cmath>
 
@@ -338,9 +339,9 @@ void JumpArc::Fly(Player* bot, Facing facing, bool isKnocked) const
             {
                 MovementInfo landing = bot->m_movementInfo;
                 landing.pos.Relocate(arc._landing);
-                bot->SetFallInformation(0, arc._top);
-                bot->HandleFall(landing);
-                bot->SetFallInformation(0, arc._landing.GetPositionZ());
+                bot->GetMovementMgr().SetFallInformation(0, arc._top);
+                bot->GetMovementMgr().HandleFall(landing);
+                bot->GetMovementMgr().SetFallInformation(0, arc._landing.GetPositionZ());
             }
 
             bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_LANDING);

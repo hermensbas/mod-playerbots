@@ -21,6 +21,7 @@
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotSecurity.h"
 #include "PlayerbotTextMgr.h"
+#include "PlayerMovementMgr.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "Timer.h"
@@ -1035,7 +1036,7 @@ private:
     inline bool IsValidPlayer(Player const* player) const
     {
         return player && player->GetSession() && player->IsInWorld() && !player->IsDuringRemoveFromWorld() &&
-               !player->IsBeingTeleported();
+               !player->GetMovementMgr().IsBeingTeleported();
     }
 
 protected:

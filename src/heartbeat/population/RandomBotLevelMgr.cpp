@@ -21,6 +21,7 @@
 #include "RandomPlayerbotMgr.h"
 #include "ScriptMgr.h"
 #include "World.h"
+#include "WorldConfig.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>

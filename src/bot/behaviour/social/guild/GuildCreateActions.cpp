@@ -10,6 +10,7 @@
 
 #include "ArenaTeam.h"
 #include "BudgetValues.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "GuildMgr.h"
 #include "PetitionMgr.h"
@@ -17,6 +18,7 @@
 #include "RandomPlayerbotFactory.h"
 #include "ServerFacade.h"
 #include "SharedDefines.h"
+#include "WorldConfig.h"
 
 bool BuyPetitionAction::Execute(Event /*event*/)
 {

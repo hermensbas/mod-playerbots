@@ -30,6 +30,7 @@
 #include "PathGenerator.h"
 #include "PerfMonitor.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "PositionValue.h"
 #include "PvpTriggers.h"
 #include "PvpValues.h"
@@ -5826,12 +5827,12 @@ bool ArenaTactics::moveToCenter(Battleground* bg)
                 if (bot->GetDistance(1333.07f, 817.18f, 13.35f) < 4)
                 {
                     bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-                    bot->TeleportTo(bg->GetMapId(), 1330.96f, 816.75f, 3.2f, bot->GetOrientation());
+                    bot->GetMovementMgr().TeleportTo(bg->GetMapId(), 1330.96f, 816.75f, 3.2f, bot->GetOrientation());
                 }
                 if (bot->GetDistance(1250.13f, 764.79f, 13.34f) < 4)
                 {
                     bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-                    bot->TeleportTo(bg->GetMapId(), 1252.19f, 765.41f, 3.2f, bot->GetOrientation());
+                    bot->GetMovementMgr().TeleportTo(bg->GetMapId(), 1252.19f, 765.41f, 3.2f, bot->GetOrientation());
                 }
             }
             break;

@@ -9,6 +9,8 @@
 #include "Channel.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
+#include "World.h"
+#include "WorldConfig.h"
 #include <vector>
 
 namespace

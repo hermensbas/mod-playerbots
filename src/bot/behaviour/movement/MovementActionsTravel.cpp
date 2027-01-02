@@ -29,6 +29,7 @@
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "Position.h"
 #include "SharedDefines.h"
 #include "Timer.h"
@@ -168,7 +169,8 @@ bool SafeBotTeleport(Player* bot, WorldPosition dst, float orientation, bool sav
         options |= savesPet ? TELE_TO_WITH_PET : TELE_TO_NOT_UNSUMMON_PET;
     }
 
-    if (!bot->TeleportTo(dst.GetMapId(), dst.GetPositionX(), dst.GetPositionY(), z, orientation, options))
+    if (!bot->GetMovementMgr().TeleportTo(dst.GetMapId(), dst.GetPositionX(), dst.GetPositionY(), z, orientation,
+                                          options))
     {
         return false;
     }

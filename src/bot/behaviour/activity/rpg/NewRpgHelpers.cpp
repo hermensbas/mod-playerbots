@@ -33,6 +33,7 @@
 #include "SpellMgr.h"
 #include "TravelMgr.h"
 #include "World.h"
+#include "WorldConfig.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
 

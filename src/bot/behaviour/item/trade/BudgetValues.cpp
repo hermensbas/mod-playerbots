@@ -6,6 +6,7 @@
 
 #include "BudgetValues.h"
 #include "AhBot.h"
+#include "DBCStores.h"
 #include "Item.h"
 #include "ItemUsageValue.h"
 #include "PlayerbotFactory.h"

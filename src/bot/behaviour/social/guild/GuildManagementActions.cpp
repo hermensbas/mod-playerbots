@@ -11,6 +11,8 @@
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
 #include "ServerFacade.h"
+#include "World.h"
+#include "WorldConfig.h"
 
 Player* GuidManageAction::GetPlayer(Event event)
 {

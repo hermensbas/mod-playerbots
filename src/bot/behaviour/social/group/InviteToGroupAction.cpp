@@ -21,6 +21,7 @@
 #include "GuildMgr.h"
 #include "ObjectAccessor.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "ServerFacade.h"
 
 bool InviteToGroupAction::Invite(Player* inviter, Player* player)
@@ -128,7 +129,7 @@ bool InviteNearbyToGroupAction::Execute(Event /*event*/)
             continue;
         }
 
-        if (player->IsBeingTeleported())
+        if (player->GetMovementMgr().IsBeingTeleported())
         {
             continue;
         }
@@ -292,7 +293,7 @@ bool InviteGuildToGroupAction::Execute(Event event)
             continue;
         }
 
-        if (player->IsBeingTeleported())
+        if (player->GetMovementMgr().IsBeingTeleported())
         {
             continue;
         }

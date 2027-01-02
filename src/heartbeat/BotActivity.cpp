@@ -15,6 +15,7 @@
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "Random.h"
 #include "RandomPlayerbotMgr.h"
 #include "SocialMgr.h"
@@ -43,7 +44,7 @@ constexpr float NO_PATH_CHANCE = 6.0f;
 bool IsReady(Player const* bot)
 {
     return bot && bot->GetSession() && !bot->GetSession()->IsLoggingOut() && bot->IsInWorld() &&
-           !bot->IsBeingTeleported() && !bot->IsDuringRemoveFromWorld();
+           !bot->GetMovementMgr().IsBeingTeleported() && !bot->IsDuringRemoveFromWorld();
 }
 
 /// Is there a player in the group of this bot?

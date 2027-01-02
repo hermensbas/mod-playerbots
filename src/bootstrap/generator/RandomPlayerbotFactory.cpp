@@ -28,6 +28,7 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include "World.h"
+#include "WorldConfig.h"
 #include "WorldThread.h"
 #include <algorithm>
 #include <utility>

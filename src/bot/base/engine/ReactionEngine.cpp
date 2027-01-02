@@ -13,6 +13,7 @@
 #include "PlayerbotAI.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "Queue.h"
 #include "Strategy.h"
 #include <exception>
@@ -278,7 +279,7 @@ bool ReactionEngine::CanUpdateAIReaction() const
     // The delay is reset to reactDelay after every empty search; only search again once it
     // has fully elapsed, otherwise the trigger pass runs on every world tick.
     Player* bot = botAI->GetBot();
-    return (aiReactionUpdateDelay == 0U) && bot->IsInWorld() && !bot->IsBeingTeleported();
+    return (aiReactionUpdateDelay == 0U) && bot->IsInWorld() && !bot->GetMovementMgr().IsBeingTeleported();
 }
 
 Reaction const* ReactionEngine::GetReaction() const

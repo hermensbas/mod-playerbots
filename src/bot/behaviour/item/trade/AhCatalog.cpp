@@ -23,6 +23,7 @@
 #include "RandomItemMgr.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "WorldConfig.h"
 
 namespace
 {

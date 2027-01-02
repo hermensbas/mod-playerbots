@@ -5,6 +5,7 @@
  */
 
 #include "PositionAction.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "PlayerbotRepository.h"
 #include "Playerbots.h"

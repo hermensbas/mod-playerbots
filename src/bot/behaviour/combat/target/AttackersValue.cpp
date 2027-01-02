@@ -14,11 +14,13 @@
 #include "Map.h"
 #include "ModelIgnoreFlags.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "ReputationMgr.h"
 #include "ServerFacade.h"
 #include "SmartScriptMgr.h"
 #include "SpellAuraEffects.h"
 #include "World.h"
+#include "WorldConfig.h"
 #include <algorithm>
 #include <string_view>
 
@@ -56,6 +58,13 @@ bool IsBeingTamed(Creature const* creature)
     auto const& effects = creature->GetAuraEffectsByType(SPELL_AURA_DUMMY);
     return std::any_of(effects.begin(), effects.end(),
                        [](AuraEffect const* effect) { return AttackersValue::IsTamingSpell(effect->GetSpellInfo()); });
+}
+
+/// Is this unit so near the body of the bot that a ghost sees it?
+bool IsNearCorpse(Player* bot, Unit* unit)
+{
+    Corpse const* corpse = bot->GetCorpse();
+    return corpse && corpse->IsWithinDistInMap(unit, GHOST_SIGHT_RANGE * sWorld->getFloatConfig(RATE_CREATURE_AGGRO));
 }
 }  // namespace
 
@@ -218,7 +227,7 @@ struct AddGuardiansHelper
 
 void AttackersValue::AddAttackersOf(Player* player, std::unordered_set<Unit*>& targets)
 {
-    if (!player || !player->IsInWorld() || player->IsBeingTeleported())
+    if (!player || !player->IsInWorld() || player->GetMovementMgr().IsBeingTeleported())
     {
         return;
     }
@@ -382,9 +391,7 @@ bool AttackersValue::IsPossibleTarget(Unit* attacker, Player* bot, float /*range
     // revived next to them.
     if (bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
     {
-        Corpse const* corpse = bot->GetCorpse();
-        if (!corpse || !corpse->IsWithinDistInMap(attacker, GHOST_SIGHT_RANGE * sWorld->getRate(RATE_CREATURE_AGGRO)) ||
-            !bot->CanSeeOrDetect(attacker, false, true))
+        if (!IsNearCorpse(bot, attacker) || !bot->CanSeeOrDetect(attacker, false, true))
         {
             return false;
         }

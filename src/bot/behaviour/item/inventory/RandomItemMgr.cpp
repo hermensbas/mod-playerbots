@@ -5,6 +5,7 @@
  */
 
 #include "RandomItemMgr.h"
+#include "DatabaseEnv.h"
 #include "PlayerbotsDatabase.h"
 #include "DBCStores.h"
 #include "ItemSourceMgr.h"

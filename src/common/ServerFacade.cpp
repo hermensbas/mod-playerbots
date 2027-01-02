@@ -9,6 +9,8 @@
 #include "Player.h"
 #include "TargetedMovementGenerator.h"
 #include "World.h"
+#include "WorldConfig.h"
+#include "WorldSession.h"
 #include <algorithm>
 
 float ServerFacade::GetDistance2d(Unit* unit, WorldObject* wo)
@@ -40,7 +42,7 @@ float ServerFacade::GetAttackDistance(Unit const* attacker, Player const* target
     float const distance = DETECTION_RANGE - float(levelDiff) +
                            attacker->GetTotalAuraModifier(SPELL_AURA_MOD_DETECT_RANGE) +
                            target->GetTotalAuraModifier(SPELL_AURA_MOD_DETECTED_RANGE);
-    return std::max(distance, MIN_DISTANCE) * sWorld->getRate(RATE_CREATURE_AGGRO);
+    return std::max(distance, MIN_DISTANCE) * sWorld->getFloatConfig(RATE_CREATURE_AGGRO);
 }
 
 bool ServerFacade::IsDistanceLessThan(float dist1, float dist2)

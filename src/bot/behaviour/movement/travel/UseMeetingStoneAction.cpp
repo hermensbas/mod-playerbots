@@ -5,10 +5,12 @@
  */
 
 #include "UseMeetingStoneAction.h"
+#include "Battleground.h"
 #include "Event.h"
 #include "PlayerbotAIConfig.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "PositionValue.h"
 
 bool UseMeetingStoneAction::Execute(Event event)
@@ -40,7 +42,7 @@ bool UseMeetingStoneAction::Execute(Event event)
         return false;
     }
 
-    if (master->IsBeingTeleported())
+    if (master->GetMovementMgr().IsBeingTeleported())
     {
         return false;
     }
@@ -151,7 +153,7 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
         return false;
     }
 
-    if (!summoner->IsBeingTeleported() && !player->IsBeingTeleported())
+    if (!summoner->GetMovementMgr().IsBeingTeleported() && !player->GetMovementMgr().IsBeingTeleported())
     {
         constexpr float MAX_HEIGHT_DIFFERENCE = 6.0f;
         float followAngle = GetFollowAngle();
@@ -210,7 +212,7 @@ bool SummonAction::Teleport(Player* summoner, Player* player, bool preserveAuras
                     player->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED |
                                                           AURA_INTERRUPT_FLAG_CHANGE_MAP);
                 }
-                if (!player->TeleportTo(mapId, x, y, z, 0))
+                if (!player->GetMovementMgr().TeleportTo(mapId, x, y, z, 0))
                 {
                     if (player == bot)
                     {

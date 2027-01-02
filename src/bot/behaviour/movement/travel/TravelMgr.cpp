@@ -29,6 +29,8 @@
 #include "TravelNode.h"
 #include "VMapFactory.h"
 #include "VMapMgr2.h"
+#include "World.h"
+#include "WorldConfig.h"
 #include <algorithm>
 #include <iomanip>
 #include <numeric>

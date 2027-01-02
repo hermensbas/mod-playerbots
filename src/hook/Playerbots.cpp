@@ -22,6 +22,7 @@
 #include "DatabaseEnv.h"
 #include "Formulas.h"
 #include "PlayerbotsDatabase.h"
+#include "WorldConfig.h"
 #include <mysqld_error.h>
 #include "AllMapScript.h"
 #include "GatherNodeMgr.h"

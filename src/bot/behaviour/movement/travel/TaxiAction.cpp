@@ -6,6 +6,7 @@
 
 #include "TaxiAction.h"
 #include "Config.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "LastMovementValue.h"
 #include "PlayerbotAIConfig.h"

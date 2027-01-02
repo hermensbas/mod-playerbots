@@ -42,10 +42,12 @@
 #include "MapMgr.h"
 #include "ModelIgnoreFlags.h"
 #include "MotionMaster.h"
+#include "MoveSpline.h"
 #include "MoveSplineInitArgs.h"
 #include "NearestGameObjects.h"
 #include "NewRpgHelpers.h"
 #include "NewRpgInfo.h"
+#include "PlayerMovementMgr.h"
 #include "QuestLevelRules.h"
 #include "NewRpgStrategy.h"
 #include "Object.h"
@@ -81,6 +83,8 @@
 #include "TrainerAction.h"
 #include "TravelMgr.h"
 #include "WaypointMovementGenerator.h"
+#include "World.h"
+#include "WorldConfig.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -1267,6 +1271,13 @@ GameObject* FindNearestObject(Player* bot, float range, Accept const& accept)
 
     return best;
 }
+
+/// Dead, on its way to another place, or carried by something: it cannot do anything for a quest now
+bool IsOutOfAction(Player* bot)
+{
+    return !bot->IsAlive() || bot->GetMovementMgr().IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() ||
+           bot->GetTransport();
+}
 }  // namespace
 
 // The core changes the map of a taxi flight on a client packet (HandleMoveSplineDoneOpcode), which a bot
@@ -1274,7 +1285,7 @@ GameObject* FindNearestObject(Player* bot, float range, Accept const& accept)
 // over. Do both here for every flight of the bot.
 void NewRpgBaseAction::ContinueTaxi()
 {
-    if (bot->IsBeingTeleported())
+    if (bot->GetMovementMgr().IsBeingTeleported())
     {
         return;
     }
@@ -1331,7 +1342,8 @@ void NewRpgBaseAction::ContinueTaxi()
     TaxiPathNodeEntry const* node = flight->GetPath()[flight->GetCurrentNode()];
     flight->SkipCurrentNode();
 
-    bot->TeleportTo(nextNode->map_id, node->x, node->y, node->z, bot->GetOrientation(), TELE_TO_NOT_LEAVE_TAXI);
+    bot->GetMovementMgr().TeleportTo(nextNode->map_id, node->x, node->y, node->z, bot->GetOrientation(),
+                                     TELE_TO_NOT_LEAVE_TAXI);
 }
 
 bool NewRpgBaseAction::MoveFarTo(WorldPosition dest, bool countRetry, bool isBeside)
@@ -2527,7 +2539,7 @@ GameObject* NewRpgBaseAction::FindQuestObjectToLoot(uint32 entry)
 
 bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO)
 {
-    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport())
+    if (IsOutOfAction(bot))
     {
         return false;
     }
@@ -2620,8 +2632,7 @@ bool NewRpgBaseAction::TryLootQuestGO(ObjectGuid& pursuedGO)
 
 bool NewRpgBaseAction::TryCastQuestSpell(float searchRange)
 {
-    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() ||
-        botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+    if (IsOutOfAction(bot) || botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
     {
         return false;
     }
@@ -2774,8 +2785,7 @@ std::unordered_set<int32> NewRpgBaseAction::GetQuestTalkEntries()
 // creature that counts for a quest, and only the options that are talk: not the vendor, the inn or a taxi.
 bool NewRpgBaseAction::TryTalkToQuestCreature(float searchRange)
 {
-    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() ||
-        botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+    if (IsOutOfAction(bot) || botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
     {
         return false;
     }
@@ -2856,8 +2866,7 @@ bool NewRpgBaseAction::TryTalkToQuestCreature(float searchRange)
 // cmangos RpgSpellClickAction: click a creature. Here only one that belongs to a quest of the bot, and no vehicles.
 bool NewRpgBaseAction::TryClickQuestCreature(float searchRange)
 {
-    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() ||
-        botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
+    if (IsOutOfAction(bot) || botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL))
     {
         return false;
     }
@@ -2946,8 +2955,7 @@ bool NewRpgBaseAction::TryExploreQuestPlace(Quest const* quest)
 
 bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
 {
-    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() ||
-        botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) ||
+    if (IsOutOfAction(bot) || botAI->IsAirborne() || IsWaitingForLastMove(MovementPriority::MOVEMENT_NORMAL) ||
         sRandomPlayerbotMgr.IsFreeAlt(bot))
     {
         return false;
@@ -3061,7 +3069,7 @@ bool NewRpgBaseAction::TryBuyQuestItem(float searchRange)
 
 bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
 {
-    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport())
+    if (IsOutOfAction(bot))
     {
         return false;
     }
@@ -3212,8 +3220,7 @@ bool NewRpgBaseAction::TryUseQuestGO(ObjectGuid& pursuedGO, float searchRange)
 
 bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursuedTarget, float searchRange)
 {
-    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() ||
-        botAI->IsAirborne())
+    if (IsOutOfAction(bot) || botAI->IsAirborne())
     {
         return false;
     }

@@ -7,12 +7,16 @@
 #include "SendMailAction.h"
 #include "CharacterCache.h"
 #include "ChatHelper.h"
+#include "DatabaseEnv.h"
 #include "Event.h"
 #include "ItemUsageValue.h"
 #include "ItemVisitors.h"
 #include "Mail.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
+#include "RBAC.h"
+#include "World.h"
+#include "WorldConfig.h"
 
 bool SendMailAction::Execute(Event event)
 {

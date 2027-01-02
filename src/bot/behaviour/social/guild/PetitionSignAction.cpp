@@ -6,6 +6,8 @@
 
 #include "PetitionSignAction.h"
 #include "ArenaTeam.h"
+#include "Battleground.h"
+#include "DatabaseEnv.h"
 #include "Event.h"
 #include "PetitionMgr.h"
 #include "Playerbots.h"

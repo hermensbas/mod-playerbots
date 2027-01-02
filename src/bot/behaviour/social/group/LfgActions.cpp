@@ -7,11 +7,13 @@
 #include "LfgActions.h"
 #include "AiFactory.h"
 #include "Containers.h"
+#include "DBCStores.h"
 #include "ItemVisitors.h"
 #include "LFGMgr.h"
 #include "ObjectAccessor.h"
 #include "Opcodes.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "RandomPlayerbotMgr.h"
 #include "World.h"
 #include "WorldPacket.h"
@@ -489,7 +491,7 @@ bool LfgJoinAction::isUseful()
         return false;
     }
 
-    if (bot->IsBeingTeleported())
+    if (bot->GetMovementMgr().IsBeingTeleported())
     {
         return false;
     }

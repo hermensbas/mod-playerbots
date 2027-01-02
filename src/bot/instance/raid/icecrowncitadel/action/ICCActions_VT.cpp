@@ -11,6 +11,7 @@
 #include "NearestNpcsValue.h"
 #include "ObjectAccessor.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "RtiValue.h"
 #include "Vehicle.h"
 #include <unordered_map>
@@ -713,7 +714,7 @@ bool IccValithriaPortalAction::Execute(Event /*event*/)
     constexpr float MAX_Z = 367.961f;
     constexpr float TARGET_Z = 365.0f;
     if (bot->GetPositionZ() > MAX_Z)
-        bot->TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), TARGET_Z, bot->GetOrientation());
+        bot->GetMovementMgr().TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), TARGET_Z, bot->GetOrientation());
 
     constexpr float SEARCH_RANGE = 200.0f;
 
@@ -853,7 +854,7 @@ bool IccValithriaHealAction::Execute(Event /*event*/)
     constexpr float MAX_Z = 367.961f;
     constexpr float TARGET_Z = 365.0f;
     if (bot->GetPositionZ() > MAX_Z)
-        bot->TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), TARGET_Z, bot->GetOrientation());
+        bot->GetMovementMgr().TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), TARGET_Z, bot->GetOrientation());
 
     if (bot->GetHealthPct() < 50.0f)
         return false;
@@ -960,7 +961,7 @@ bool IccValithriaDreamCloudAction::Execute(Event /*event*/)
         constexpr float STACK_DIST = 1.0f;
         if (bot->GetDistance(leader) > STACK_DIST)
         {
-            bot->TeleportTo(bot->GetMapId(), leader->GetPositionX(), leader->GetPositionY(), leader->GetPositionZ(),
+            bot->GetMovementMgr().TeleportTo(bot->GetMapId(), leader->GetPositionX(), leader->GetPositionY(), leader->GetPositionZ(),
                             bot->GetOrientation());
         }
         return false;
@@ -1025,7 +1026,7 @@ bool IccValithriaDreamCloudAction::Execute(Event /*event*/)
 
     // All bots teleport to the shared target so none miss the cloud
     if (target)
-        bot->TeleportTo(target->GetMapId(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(),
+        bot->GetMovementMgr().TeleportTo(target->GetMapId(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(),
                         bot->GetOrientation());
 
     return false;

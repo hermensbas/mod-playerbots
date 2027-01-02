@@ -8,6 +8,7 @@
 #include "AiFactory.h"
 #include "BisListMgr.h"
 #include "BudgetValues.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "PlayerbotFactory.h"
 #include "PlayerbotTextMgr.h"

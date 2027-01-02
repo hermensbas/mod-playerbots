@@ -8,6 +8,7 @@
 #include "AiFactory.h"
 #include "BroadcastHelper.h"
 #include "ChatHelper.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "ItemVisitors.h"
 #include "Playerbots.h"

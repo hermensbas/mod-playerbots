@@ -5,6 +5,7 @@
  */
 
 #include "LootObjectStack.h"
+#include "DBCStores.h"
 #include "Group.h"
 #include "LootMgr.h"
 #include "Object.h"

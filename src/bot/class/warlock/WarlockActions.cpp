@@ -4,6 +4,7 @@
  * or (at your option) any later version.
  */
 
+#include "DatabaseEnv.h"
 #include "SpellTargetsValue.h"
 #include "WarlockActions.h"
 #include "Event.h"

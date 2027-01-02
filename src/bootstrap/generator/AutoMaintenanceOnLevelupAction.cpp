@@ -11,6 +11,7 @@
 #include "PlayerbotFactory.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
+#include "SpellInfo.h"
 #include "SpellMgr.h"
 
 bool AutoMaintenanceOnLevelupAction::Execute(Event /*event*/)

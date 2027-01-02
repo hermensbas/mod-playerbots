@@ -11,6 +11,7 @@
 #include "Bag.h"
 #include "BroadcastHelper.h"
 #include "ChatHelper.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "Group.h"
 #include "GuildMgr.h"
@@ -25,6 +26,7 @@
 #include "RandomPlayerbotMgr.h"
 #include "ServerFacade.h"
 #include "UseItemAction.h"
+#include "WorldConfig.h"
 #include <algorithm>
 
 namespace

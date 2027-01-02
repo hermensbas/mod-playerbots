@@ -5,6 +5,7 @@
  */
 
 #include "PlayerbotFactory.h"
+#include "DatabaseEnv.h"
 #include "SpellHistory.h"
 #include "PlayerbotsDatabase.h"
 #include "AccountMgr.h"
@@ -46,6 +47,7 @@
 #include "SpellMgr.h"
 #include "Trainer.h"
 #include "World.h"
+#include "WorldConfig.h"
 #include <algorithm>
 #include <array>
 #include <mutex>

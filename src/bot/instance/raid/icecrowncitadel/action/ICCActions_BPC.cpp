@@ -11,6 +11,7 @@
 #include "NearestNpcsValue.h"
 #include "ObjectAccessor.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "RtiValue.h"
 #include "Vehicle.h"
 
@@ -28,7 +29,7 @@ bool IccBpcKelesethTankAction::Execute(Event /*event*/)
     float centerZ = ICC_BPC_CENTER_POSITION.GetPositionZ();
     if (std::abs(bot->GetPositionZ() - centerZ) > Z_TELEPORT_THRESHOLD)
     {
-        bot->TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), centerZ, bot->GetOrientation());
+        bot->GetMovementMgr().TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), centerZ, bot->GetOrientation());
         return false;
     }
 
@@ -558,7 +559,7 @@ bool IccBpcKineticBombAction::Execute(Event /*event*/)
     // Fix bot stuck above arena
     if (bot->GetPositionZ() > SAFE_HEIGHT_Z)
     {
-        bot->TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), TELEPORT_DOWN_Z,
+        bot->GetMovementMgr().TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), TELEPORT_DOWN_Z,
                         bot->GetOrientation());
     }
 

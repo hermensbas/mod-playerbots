@@ -56,6 +56,7 @@
 #include "PlayerbotRepository.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "PositionValue.h"
 #include "RaceMgr.h"
 #include "RandomPlayerbotMgr.h"
@@ -91,7 +92,6 @@ constexpr uint32 SPELL_TITAN_GRIP = 49152;
 constexpr uint32 SPELL_DK_FROST_PRESENCE = 48263;
 constexpr uint32 SPELL_GRAVITY_LAPSE_TK = 39432;
 constexpr uint32 SPELL_GRAVITY_LAPSE_MGT = 44226;
-constexpr uint32 VEHICLE_FLAG_FIXED_POSITION = 0x00200000;
 
 // A full reset ends a fight that takes longer than this, in seconds.
 constexpr time_t MAX_COMBAT_TIME = 5 * MINUTE;
@@ -372,7 +372,7 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
 {
     nextAICheckDelay = nextAICheckDelay > elapsed ? nextAICheckDelay - elapsed : 0;
 
-    if (!bot || !bot->GetSession() || !bot->IsInWorld() || bot->IsBeingTeleported() ||
+    if (!bot || !bot->GetSession() || !bot->IsInWorld() || bot->GetMovementMgr().IsBeingTeleported() ||
         bot->GetSession()->IsLoggingOut() || bot->IsDuringRemoveFromWorld())
     {
         return;
@@ -384,7 +384,7 @@ void PlayerbotAI::UpdateAI(uint32 elapsed, bool minimal)
     // against it) blocks LFG teleports. Unit::IsFalling() is the flag test, so real falls keep theirs.
     if (!bot->Unit::IsFalling())
     {
-        bot->SetFallInformation(0, bot->GetPositionZ());
+        bot->GetMovementMgr().SetFallInformation(0, bot->GetPositionZ());
     }
 
     nextMovementFlagsCheck = nextMovementFlagsCheck > elapsed ? nextMovementFlagsCheck - elapsed : 0;
@@ -867,7 +867,7 @@ void PlayerbotAI::UpdateAIInternal([[maybe_unused]] uint32 elapsed, bool minimal
         return;
     }
 
-    if (!bot->IsInWorld() || bot->IsBeingTeleported() || bot->IsDuringRemoveFromWorld())
+    if (!bot->IsInWorld() || bot->GetMovementMgr().IsBeingTeleported() || bot->IsDuringRemoveFromWorld())
     {
         return;
     }
@@ -1217,7 +1217,7 @@ void PlayerbotAI::HandleCommand(uint32 type, std::string const& text, Player& fr
 
 void PlayerbotAI::TeleportTo(WorldLocation loc, bool resetAI)
 {
-    if (!bot || bot->IsBeingTeleported() || !bot->IsInWorld())
+    if (!bot || bot->GetMovementMgr().IsBeingTeleported() || !bot->IsInWorld())
     {
         return;
     }
@@ -1232,7 +1232,8 @@ void PlayerbotAI::TeleportTo(WorldLocation loc, bool resetAI)
         bot->InterruptNonMeleeSpells(true);
     }
     bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-    bot->TeleportTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), loc.GetOrientation());
+    bot->GetMovementMgr().TeleportTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(),
+                                     loc.GetOrientation());
     bot->SendMovementFlagUpdate();
 }
 
@@ -1241,7 +1242,7 @@ void PlayerbotAI::TeleportTo(WorldLocation loc, bool resetAI)
 // on the way back, when the server ends the battleground.
 void PlayerbotAI::UpdateBattlegroundStrategies()
 {
-    if (bot->IsBeingTeleported() || !bot->IsInWorld())
+    if (bot->GetMovementMgr().IsBeingTeleported() || !bot->IsInWorld())
     {
         return;
     }
@@ -1331,7 +1332,7 @@ void PlayerbotAI::HandleTeleportAck()
      * Player may NOT be in world or grid here.
      * Handle this FIRST.
      */
-    if (bot->IsBeingTeleportedFar())
+    if (bot->GetMovementMgr().IsBeingTeleportedFar())
     {
         bot->GetSession()->HandleMoveWorldportAck();
 
@@ -1386,25 +1387,15 @@ void PlayerbotAI::HandleTeleportAck()
      * NEAR TELEPORT (same map / instance)
      * Player MUST be in world (and in grid).
      */
-    if (bot->IsBeingTeleportedNear())
+    if (bot->GetMovementMgr().IsBeingTeleportedNear())
     {
         if (!bot->IsInWorld())
         {
             return;
         }
 
-        Player* plMover = bot->m_mover ? bot->m_mover->ToPlayer() : nullptr;
-        if (!plMover)
-        {
-            return;
-        }
-
-        WorldPacket p(MSG_MOVE_TELEPORT_ACK, 20);
-        p << plMover->GetPackGUID();
-        p << uint32(0);  // flags
-        p << uint32(0);  // time
-
-        bot->GetSession()->HandleMoveTeleportAck(p);
+        // The answer of a client needs the number of this teleport. A bot has no client: the core finishes it.
+        bot->GetSession()->CompleteNearTeleport();
 
         // clear movement after successful relocation
         if (bot->GetMotionMaster())
@@ -2326,7 +2317,8 @@ void PlayerbotAI::ChangeEngineOnNonCombat()
 void PlayerbotAI::DoNextAction(bool min)
 {
     // Blink, Shadowstep and the like are near teleports: they do not stop the bots of a player.
-    if (!bot->IsInWorld() || bot->IsBeingTeleported() || (GetMaster() && GetMaster()->IsBeingTeleportedFar()))
+    if (!bot->IsInWorld() || bot->GetMovementMgr().IsBeingTeleported() ||
+        (GetMaster() && GetMaster()->GetMovementMgr().IsBeingTeleportedFar()))
     {
         SetNextCheckDelay(sPlayerbotAIConfig.GlobalCoolDown);
         return;
@@ -2348,7 +2340,6 @@ void PlayerbotAI::DoNextAction(bool min)
         lastMovement.setPath(TravelPath());
 
         // Death Count to prevent skeleton piles
-        // Player* master = GetMaster();  // warning here - whipowill
         if (!IsRealPlayer(master) && !bot->InBattleground())
         {
             uint32 dCount = aiObjectContext->GetValue<uint32>("death count")->Get();
@@ -4274,7 +4265,7 @@ bool PlayerbotAI::TellError(std::string const text, PlayerbotSecurityLevel secur
 bool PlayerbotAI::IsTellAllowed(PlayerbotSecurityLevel securityLevel)
 {
     Player* master = GetMaster();
-    if (!master || master->IsBeingTeleported())
+    if (!master || master->GetMovementMgr().IsBeingTeleported())
     {
         return false;
     }
@@ -6187,9 +6178,9 @@ bool PlayerbotAI::HasFollowStrategy()
 // a battleground, a dungeon or a raid.
 bool PlayerbotAI::IsFarFromPlayer(float range)
 {
-    if (!master || master == bot || !HasGameClientMaster() || !master->IsInWorld() || master->IsBeingTeleported() ||
-        !master->IsAlive() || !bot->IsAlive() || bot->GetVehicle() || bot->GetMap()->Instanceable() ||
-        GetFollowTarget() != master)
+    if (!master || master == bot || !HasGameClientMaster() || !master->IsInWorld() ||
+        master->GetMovementMgr().IsBeingTeleported() || !master->IsAlive() || !bot->IsAlive() || bot->GetVehicle() ||
+        bot->GetMap()->Instanceable() || GetFollowTarget() != master)
     {
         return false;
     }
@@ -8033,7 +8024,7 @@ bool PlayerbotAI::CanMove()
 
     // Traveling state: taxi flight and being teleported (relatively rare)
     if (bot->IsInFlight() || bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == FLIGHT_MOTION_TYPE ||
-        bot->IsBeingTeleported())
+        bot->GetMovementMgr().IsBeingTeleported())
     {
         return false;
     }
@@ -8482,12 +8473,12 @@ uint8 PlayerbotAI::FindEquipSlot(ItemTemplate const* proto, uint32 slot, bool sw
 bool PlayerbotAI::IsSafe(Player* player)
 {
     return player && player->GetMapId() == bot->GetMapId() && player->GetInstanceId() == bot->GetInstanceId() &&
-           !player->IsBeingTeleported();
+           !player->GetMovementMgr().IsBeingTeleported();
 }
 bool PlayerbotAI::IsSafe(WorldObject* obj)
 {
     return obj && obj->GetMapId() == bot->GetMapId() && obj->GetInstanceId() == bot->GetInstanceId() &&
-           (!obj->IsPlayer() || !((Player*)obj)->IsBeingTeleported());
+           (!obj->IsPlayer() || !((Player*)obj)->GetMovementMgr().IsBeingTeleported());
 }
 /// The number of a channel that the game has, from its name in any language, or 0. The list of all channels belongs to
 /// the world thread.

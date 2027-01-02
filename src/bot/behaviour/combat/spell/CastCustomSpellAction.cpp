@@ -15,6 +15,7 @@
 #include "ItemSourceMgr.h"
 #include "ItemUsageValue.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "StatsWeightCalculator.h"
 #include "ServerFacade.h"
 #include <algorithm>
@@ -379,14 +380,14 @@ bool CastCustomSpellAction::SummonMember(std::string name)
                 return;
             }
 
-            if (target->GetSummonExpireTimer() > GameTime::GetGameTime().count())
+            if (target->GetMovementMgr().GetSummonExpireTimer() > GameTime::GetGameTime().count())
             {
                 botAI->TellError(target->GetName() + " already has a summon to answer");
                 return;
             }
 
             // As Spell::EffectSummonPlayer.
-            target->SetSummonPoint(bot);
+            target->GetMovementMgr().SetSummonPoint(bot);
             WorldPacket data(SMSG_SUMMON_REQUEST, 8 + 4 + 4);
             data << bot->GetGUID() << uint32(bot->GetZoneId()) << uint32(MAX_PLAYER_SUMMON_DELAY * IN_MILLISECONDS);
             target->SendDirectMessage(&data);

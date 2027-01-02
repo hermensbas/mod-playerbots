@@ -39,6 +39,7 @@
 #include "PlayerbotFactory.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "Position.h"
 #include "RaceMgr.h"
 #include "Random.h"
@@ -53,6 +54,7 @@
 #include "Unit.h"
 #include "UpdateTime.h"
 #include "World.h"
+#include "WorldConfig.h"
 #include "WorldSessionMgr.h"
 #include "WorldThread.h"
 #include <algorithm>
@@ -1218,7 +1220,7 @@ bool RandomPlayerbotMgr::IsRemovableBot(Player* bot)
     }
 
     // In-flight or mid-teleport.
-    if (bot->HasUnitState(UNIT_STATE_IN_FLIGHT) || bot->IsBeingTeleported())
+    if (bot->HasUnitState(UNIT_STATE_IN_FLIGHT) || bot->GetMovementMgr().IsBeingTeleported())
     {
         return false;
     }
@@ -2116,7 +2118,7 @@ bool RandomPlayerbotMgr::ProcessBot(uint32 bot)
     }
 
     // Its turn comes again. A bot that is being teleported would get a new level, but not go to its area.
-    if (!player->IsInWorld() || player->IsBeingTeleported() || player->GetSession()->IsLoggingOut())
+    if (!player->IsInWorld() || player->GetMovementMgr().IsBeingTeleported() || player->GetSession()->IsLoggingOut())
     {
         return false;
     }
@@ -2325,7 +2327,7 @@ void RandomPlayerbotMgr::RandomTeleport(Player* bot, std::vector<WorldLocation>&
     }
 
     // ignore when alrdy teleported or not in the world yet.
-    if (bot->IsBeingTeleported() || !bot->IsInWorld())
+    if (bot->GetMovementMgr().IsBeingTeleported() || !bot->IsInWorld())
     {
         return;
     }
@@ -2467,7 +2469,7 @@ void RandomPlayerbotMgr::RandomTeleport(Player* bot, std::vector<WorldLocation>&
 
         // As cmangos RandomTeleportForLevel: the hearthstone goes to the closest inn. With the old home, it brings the
         // bot back to a place on the other side of the world. TeleportTo can fail, and then the home stays.
-        if (!hearth && bot->IsBeingTeleported())
+        if (!hearth && bot->GetMovementMgr().IsBeingTeleported())
         {
             if (TravelMgr::InnInfo const* inn = sTravelMgr.GetNearestInn(bot, loc))
             {

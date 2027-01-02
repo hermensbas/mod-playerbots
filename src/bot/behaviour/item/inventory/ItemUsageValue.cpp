@@ -24,6 +24,8 @@
 #include "ServerFacade.h"
 #include "StatsWeightCalculator.h"
 #include "UseItemAction.h"
+#include "World.h"
+#include "WorldConfig.h"
 
 #include <algorithm>
 #include <iterator>

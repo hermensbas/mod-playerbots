@@ -25,6 +25,7 @@
 #include "RandomPlayerbotMgr.h"
 #include "Timer.h"
 #include "World.h"
+#include "WorldConfig.h"
 
 namespace
 {

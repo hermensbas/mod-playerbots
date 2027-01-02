@@ -13,6 +13,7 @@
 #include "MapMgr.h"
 #include "PlayerbotTextMgr.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "RandomPlayerbotMgr.h"
 #include "ServerFacade.h"
 #include <algorithm>
@@ -249,8 +250,8 @@ bool FindCorpseAction::Execute(Event /*event*/)
         {
             bot->GetMotionMaster()->Clear();
             bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-            bot->TeleportTo(moveToPos.GetMapId(), moveToPos.GetPositionX(), moveToPos.GetPositionY(),
-                            moveToPos.GetPositionZ(), 0);
+            bot->GetMovementMgr().TeleportTo(moveToPos.GetMapId(), moveToPos.GetPositionX(), moveToPos.GetPositionY(),
+                                             moveToPos.GetPositionZ(), 0);
         }
 
         moved = true;
@@ -479,7 +480,7 @@ bool SpiritHealerAction::Execute(Event /*event*/)
     }
 
     bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
-    return bot->TeleportTo(grave->Map, grave->x, grave->y, grave->z, 0.0f);
+    return bot->GetMovementMgr().TeleportTo(grave->Map, grave->x, grave->y, grave->z, 0.0f);
 }
 
 bool SpiritHealerAction::isUseful()

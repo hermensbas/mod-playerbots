@@ -4,6 +4,7 @@
  * or (at your option) any later version.
  */
 
+#include "DBCStores.h"
 #include "PlayerbotSpellRepository.h"
 #include "UseItemAction.h"
 #include "AcceptQuestAction.h"

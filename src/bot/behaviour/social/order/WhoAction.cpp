@@ -6,6 +6,7 @@
 
 #include "WhoAction.h"
 #include "AiFactory.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "ItemVisitors.h"
 #include "Playerbots.h"

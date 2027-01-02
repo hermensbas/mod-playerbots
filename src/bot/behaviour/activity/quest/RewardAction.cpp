@@ -7,6 +7,7 @@
 #include "RewardAction.h"
 #include "ChatHelper.h"
 #include "Event.h"
+#include "GossipDef.h"
 #include "Playerbots.h"
 #include "QuestAction.h"
 #include <algorithm>

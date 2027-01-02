@@ -12,6 +12,7 @@
 #include "NearestNpcsValue.h"
 #include "ObjectAccessor.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "RtiValue.h"
 #include "Vehicle.h"
 
@@ -204,7 +205,7 @@ bool IccGunshipRocketJumpAction::Execute(Event /*event*/)
         float const Z_THRESHOLD = zRef.GetPositionZ() - 5.0f;
         if (bot->GetPositionZ() < Z_THRESHOLD)
         {
-            bot->TeleportTo(bot->GetMapId(), zDest.GetPositionX(), zDest.GetPositionY(),
+            bot->GetMovementMgr().TeleportTo(bot->GetMapId(), zDest.GetPositionX(), zDest.GetPositionY(),
                             zDest.GetPositionZ(), bot->GetOrientation());
             botAI->Reset();
             return false;

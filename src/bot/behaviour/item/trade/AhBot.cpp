@@ -28,6 +28,7 @@
 #include "ScriptMgr.h"
 #include "SharedDefines.h"
 #include "World.h"
+#include "WorldConfig.h"
 #include "WorldSession.h"
 
 namespace
@@ -190,7 +191,7 @@ uint32 AhBot::GetDeposit(Player const* bot, ItemTemplate const* proto, uint32 co
     constexpr uint32 PERIODS = OFFER_TIME / (12 * HOUR);
     constexpr double MIN_DEPOSIT = 100.0;
     double const deposit = CalculatePct(double(house->depositPercent), 3) * proto->SellPrice * count * PERIODS;
-    return uint32(std::max(deposit, MIN_DEPOSIT) * sWorld->getRate(RATE_AUCTION_DEPOSIT));
+    return uint32(std::max(deposit, MIN_DEPOSIT) * sWorld->getFloatConfig(RATE_AUCTION_DEPOSIT));
 }
 
 // cmangos AreCurrentAHListingsTooCheap. There one offer is enough to keep all other bots away. Here they may have as
@@ -429,7 +430,7 @@ void AhBot::AddAuction(Offer const& offer) const
         return;
     }
 
-    uint32 const minutes = urand(8 * 60, 24 * 60) * sWorld->getRate(RATE_AUCTION_TIME);
+    uint32 const minutes = urand(8 * 60, 24 * 60) * sWorld->getFloatConfig(RATE_AUCTION_TIME);
 
     AuctionEntry* auction = new AuctionEntry;
     auction->Id = sObjectMgr->GenerateAuctionID();

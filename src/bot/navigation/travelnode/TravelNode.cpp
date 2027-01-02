@@ -31,6 +31,7 @@
 #include "TravelNodeWays.h"
 #include "WithinAreaTrigger.h"
 #include "World.h"
+#include "WorldConfig.h"
 #include <array>
 #include <cfloat>
 #include <cstdio>

@@ -9,11 +9,13 @@
 #include "ArenaTeamMgr.h"
 #include "BattlegroundMgr.h"
 #include "CharacterCache.h"
+#include "DBCStores.h"
 #include "Event.h"
 #include "GameTime.h"
 #include "GroupMgr.h"
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
+#include "PlayerMovementMgr.h"
 #include "PositionValue.h"
 #include "RandomPlayerbotFactory.h"
 #include "WorldThread.h"
@@ -522,7 +524,7 @@ bool BGJoinAction::isUseful()
 bool BGJoinAction::JoinQueue(uint32 type)
 {
     // ignore if player is already in BG, is logging out, or already being teleport
-    if (!bot || (!bot->IsInWorld() && !bot->IsBeingTeleported()) || bot->InBattleground())
+    if (!bot || (!bot->IsInWorld() && !bot->GetMovementMgr().IsBeingTeleported()) || bot->InBattleground())
     {
         return false;
     }
@@ -1161,7 +1163,7 @@ bool BGStatusAction::Execute(Event event)
 
 bool BGStatusCheckAction::Execute(Event /*event*/)
 {
-    if (bot->IsBeingTeleported())
+    if (bot->GetMovementMgr().IsBeingTeleported())
     {
         return false;
     }

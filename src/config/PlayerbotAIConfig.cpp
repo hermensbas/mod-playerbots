@@ -8,6 +8,7 @@
 #include "AhBot.h"
 #include "BisListMgr.h"
 #include "Config.h"
+#include "DBCStores.h"
 #include "NewRpgInfo.h"
 #include "PlayerbotFactory.h"
 #include "PlayerbotGuildMgr.h"
@@ -17,6 +18,7 @@
 #include "RandomPlayerbotFactory.h"
 #include "RandomPlayerbotMgr.h"
 #include "TravelMgr.h"
+#include "WorldConfig.h"
 #include <algorithm>
 #include <cctype>
 #include <iostream>
