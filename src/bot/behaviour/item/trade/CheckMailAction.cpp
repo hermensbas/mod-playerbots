@@ -48,14 +48,9 @@ bool CheckMailAction::isUseful()
 
 bool CheckMailAction::MustReturn(Mail const* mail)
 {
-    // The sender of a letter from an auction house or a creature is not the guid of a character.
-    if (mail->state == MAIL_STATE_DELETED || !mail->IsSentByPlayer() || (!mail->HasItems() && !mail->money))
-    {
-        return false;
-    }
-
-    // The bot sold something by mail and this is the payment, or its own letter came back.
-    if (mail->IsCODPayment() || mail->IsReturnedMail())
+    // The rule of the core: not what an auction house, a creature or a game master sent, no payment for a thing that
+    // the bot sold by mail, and not its own letter that came back.
+    if (mail->state == MAIL_STATE_DELETED || !mail->CanBeReturned() || (!mail->HasItems() && !mail->money))
     {
         return false;
     }
