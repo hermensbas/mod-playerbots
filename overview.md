@@ -137,10 +137,11 @@ src/
 │        └─ zulgurub/           Zul'Gurub
 │
 ├─ command/                     the .playerbots commands of a player or an administrator
+│  └─ perfmon/                  measures how long everything takes
 ├─ hook/                        the door to AzerothCore: here the server calls us
 │  └─ worldthread/              brings work to the world thread
 ├─ repository/                  reads from the database and writes to it
-├─ common/                      small tools that everybody uses
+├─ common/                      small tools that know nothing about bots: texts, time, JSON
 └─ PlayerbotAIConfig            reads playerbots.conf, at the start and on a reload
 ```
 

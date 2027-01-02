@@ -51,7 +51,7 @@ always, and everybody uses `PlayerbotAI`):
 | `bot/base/` | The machine that chooses, see below. It knows nothing about the game |
 | `repository/` | The database of the module. New SQL belongs here; some managers still have their own |
 | `PlayerbotAIConfig` | Reads all settings, at the start and on a reload |
-| `common/` | Small helpers that more than one folder needs. `PerfMonitor` measures |
+| `common/` | Small tools that know nothing about bots: texts, time, JSON |
 
 You add, move or remove a folder? Change the tree in [overview.md](../../overview.md) too. The README links to it.
 
