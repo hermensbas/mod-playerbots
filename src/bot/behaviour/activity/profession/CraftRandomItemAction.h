@@ -24,10 +24,15 @@ public:
 
     /// Goes to the forge or the fire when that is needed, and makes one item.
     bool Execute(Event event) override;
+    /// Only the walk to the forge. At its work a bot does the same again and again at one place, and it is not stuck.
+    bool IsMovement() const override { return !_isAtWork; }
 
 protected:
     /// `canBeFree`: also without materials, when the bot may do that.
     bool Craft(uint32 spellId, bool canBeFree = false);
+
+private:
+    bool _isAtWork = false;
 };
 
 #endif

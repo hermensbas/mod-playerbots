@@ -49,6 +49,7 @@ bool CraftRandomItemAction::Execute(Event /*event*/)
 
 bool CraftRandomItemAction::Craft(uint32 spellId, bool canBeFree)
 {
+    _isAtWork = false;
     if (!canBeFree)
     {
         botAI->rpgInfo.itemForShow = 0;
@@ -88,8 +89,8 @@ bool CraftRandomItemAction::Craft(uint32 spellId, bool canBeFree)
         bot->StopMoving();
     }
 
-    bool const isCast = SpellToCraftValue::Cast(botAI, spellInfo);
+    _isAtWork = SpellToCraftValue::Cast(botAI, spellInfo);
     LOG_DEBUG("playerbots", "[Craft] {} (level {}) makes {} ({}): {}", bot->GetName(), bot->GetLevel(),
-              spellInfo->SpellName[0], spellId, isCast);
-    return isCast;
+              spellInfo->SpellName[0], spellId, _isAtWork);
+    return _isAtWork;
 }
