@@ -20,6 +20,29 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "TradeAction.h"
+#include <algorithm>
+
+namespace
+{
+/// Adds what one side gives in a trade: how many of each item, and which ones
+void CollectTradeItems(TradeData* trade, std::map<uint32, uint32>& counts, GuidVector& guids)
+{
+    for (uint8 slot = 0; slot < TRADE_SLOT_TRADED_COUNT; ++slot)
+    {
+        if (Item* item = trade->GetItem(TradeSlots(slot)))
+        {
+            counts[item->GetEntry()] += item->GetCount();
+            guids.push_back(item->GetGUID());
+        }
+    }
+}
+
+/// Is one of these items not with its owner any more?
+bool HasGivenAway(Player* owner, GuidVector const& items)
+{
+    return std::ranges::any_of(items, [owner](ObjectGuid guid) { return !owner->GetItemByGuid(guid); });
+}
+}  // namespace
 
 bool TradeStatusAction::Execute(Event event)
 {
@@ -103,23 +126,19 @@ bool TradeStatusAction::Execute(Event event)
         if (CheckTrade())
         {
             std::map<uint32, uint32> givenItemIds, takenItemIds;
-            for (uint32 slot = 0; slot < TRADE_SLOT_TRADED_COUNT; ++slot)
-            {
-                Item* item = trader->GetTradeData()->GetItem((TradeSlots)slot);
-                if (item)
-                {
-                    givenItemIds[item->GetTemplate()->ItemId] += item->GetCount();
-                }
+            GuidVector givenItems, takenItems;
+            CollectTradeItems(trader->GetTradeData(), givenItemIds, givenItems);
+            CollectTradeItems(bot->GetTradeData(), takenItemIds, takenItems);
 
-                item = bot->GetTradeData()->GetItem((TradeSlots)slot);
-                if (item)
-                {
-                    takenItemIds[item->GetTemplate()->ItemId] += item->GetCount();
-                }
-            }
-
+            uint32 const moneyBefore = bot->GetMoney();
             bot->GetSession()->HandleAcceptTradeOpcode(p);
-            if (bot->GetTradeData())
+
+            // The core also closes a trade that fails, such as with full bags. Then everybody still has their own
+            // things.
+            bool const isDone =
+                !bot->GetTradeData() &&
+                (bot->GetMoney() != moneyBefore || HasGivenAway(trader, givenItems) || HasGivenAway(bot, takenItems));
+            if (!isDone)
             {
                 sRandomPlayerbotMgr.SetTradeDiscount(bot, trader, discount);
                 return false;
