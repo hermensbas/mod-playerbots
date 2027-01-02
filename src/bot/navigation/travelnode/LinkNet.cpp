@@ -33,13 +33,13 @@ std::size_t LinkNet::AddLink(std::size_t first, std::size_t second, float price,
     return number;
 }
 
-std::vector<std::size_t> LinkNet::RemoveUseless()
+std::vector<std::size_t> LinkNet::RemoveUseless(std::size_t first)
 {
     // The most expensive one first: then the short links that take its place are still there.
-    std::vector<std::size_t> order(_links.size());
-    for (std::size_t i = 0; i < order.size(); ++i)
+    std::vector<std::size_t> order;
+    for (std::size_t i = first; i < _links.size(); ++i)
     {
-        order[i] = i;
+        order.push_back(i);
     }
 
     std::ranges::stable_sort(order, std::greater<>(), [this](std::size_t number) { return _links[number].price; });

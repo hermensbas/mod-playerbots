@@ -51,9 +51,9 @@ public:
     [[nodiscard]] bool CanHaveOtherWay(TravelNode* from, TravelNode* to) const;
     /// Does this way go over ground that is too steep for a player?
     [[nodiscard]] bool IsTooSteep(std::vector<WorldPosition> const& way) const;
-    /// What the way of a link costs: its yards, times the price of the ground. `way`: the one of the link, when the
-    /// search of the bots made it.
-    [[nodiscard]] float GetPrice(TravelNode* from, TravelNode* to, std::vector<WorldPosition> const& way);
+    /// What the way of a link costs: its yards, times the price of the ground. `way`: the one of the link, when it was
+    /// there before, or when the search of the bots made it.
+    [[nodiscard]] float GetPrice(TravelNode* from, TravelNode* to, std::vector<WorldPosition> const& way) const;
 
 private:
     /// The pair with its nodes in a fixed order: the same way goes there and back.

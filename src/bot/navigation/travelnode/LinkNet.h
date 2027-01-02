@@ -20,8 +20,9 @@ public:
     std::size_t AddNode(bool canPass);
     /// Gives the number of the new link. `isOneWay`: only from the first node to the second one.
     std::size_t AddLink(std::size_t first, std::size_t second, float price, bool isOneWay);
-    /// The numbers of all links that are no use. After this, those are gone from the net.
-    std::vector<std::size_t> RemoveUseless();
+    /// The numbers of all links that are no use. After this, those are gone from the net. Links with a number below
+    /// `first` always stay.
+    std::vector<std::size_t> RemoveUseless(std::size_t first);
 
 private:
     /// A link, and which two nodes it connects.

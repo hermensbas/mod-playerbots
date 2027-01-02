@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <map>
 #include <memory>
+#include <set>
 #include <shared_mutex>
 #include <unordered_set>
 #include <utility>
@@ -940,8 +941,9 @@ public:
     static void RemoveWalk(TravelNode* first, TravelNode* second);
     /// The entrance of a dungeon next to its exit needs no other links on foot.
     static void RemoveWalksOfEntrance(TravelNode* entrance);
-    /// Takes the links on foot of a continent away that only lie next to others.
-    void RemoveUselessWalks(uint32 mapId);
+    /// Takes the links on foot of a continent away that only lie next to others. `newLinks`: only look at these, all
+    /// other links stay. Without it, at all.
+    void RemoveUselessWalks(uint32 mapId, std::set<std::pair<TravelNode*, TravelNode*>> const* newLinks = nullptr);
     /// Gives the way between two nodes the shape of a human walk, in both directions.
     void ShapeWalk(TravelNode* from, TravelNode* to);
     /// The same for all links that stay.

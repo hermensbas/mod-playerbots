@@ -2839,20 +2839,12 @@ void TravelNodeMap::LinkNewNodes()
         SearchWalks(mapId, newNodes);
     }
 
-    std::vector<NodeLink> links;
+    std::set<NodeLink> newLinks;
     for (TravelNode* node : newNodes)
     {
         for (TravelNode* other : LinkToNearNodes(node, nullptr))
         {
-            ShapeWalk(node, other);
-            for (auto const& [from, to] : {NodeLink(node, other), NodeLink(other, node)})
-            {
-                if (from->hasLinkTo(to))
-                {
-                    from->getPathTo(to)->calculateCost();
-                    links.emplace_back(from, to);
-                }
-            }
+            newLinks.emplace(node, other);
         }
 
         node->setLinked(true);
@@ -2862,6 +2854,30 @@ void TravelNodeMap::LinkNewNodes()
         {
             other->clearRoutes();
         }
+    }
+
+    for (auto const& [mapId, ways] : walkWays)
+    {
+        RemoveUselessWalks(mapId, &newLinks);
+    }
+
+    std::vector<NodeLink> links;
+    for (auto const& [node, other] : newLinks)
+    {
+        ShapeWalk(node, other);
+        for (auto const& [from, to] : {NodeLink(node, other), NodeLink(other, node)})
+        {
+            if (from->hasLinkTo(to))
+            {
+                from->getPathTo(to)->calculateCost();
+                links.emplace_back(from, to);
+            }
+        }
+    }
+
+    for (TravelNode* node : nodes)
+    {
+        node->clearRoutes();
     }
 
     walkWays.clear();
@@ -5014,7 +5030,7 @@ void TravelNodeMap::RemoveWalksOfEntrance(TravelNode* entrance)
     }
 }
 
-void TravelNodeMap::RemoveUselessWalks(uint32 mapId)
+void TravelNodeMap::RemoveUselessWalks(uint32 mapId, std::set<NodeLink> const* newLinks)
 {
     std::vector<TravelNode*> const mapNodes = getNodes(WorldPosition(mapId, 1, 1));
     std::unordered_map<TravelNode*, std::size_t> numbers;
@@ -5024,7 +5040,7 @@ void TravelNodeMap::RemoveUselessWalks(uint32 mapId)
         // No journey goes on behind the entrance of a dungeon.
         bool const isEntrance = node->getAreaTriggerId() != 0;
         numbers[node] = net.AddNode(!isEntrance);
-        if (isEntrance)
+        if (isEntrance && !newLinks)
         {
             RemoveWalksOfEntrance(node);
         }
@@ -5040,22 +5056,33 @@ void TravelNodeMap::RemoveUselessWalks(uint32 mapId)
             if (path->getPathType() == TravelNodePathType::walk && numbers.contains(target) &&
                 (node < target || isOneWay))
             {
-                net.AddLink(numbers[node], numbers[target], walkWays.at(mapId)->GetPrice(node, target, path->GetPath()),
-                            isOneWay);
                 links.emplace_back(node, target);
             }
         }
     }
 
-    std::vector<std::size_t> const useless = net.RemoveUseless();
+    // The links that always stay come first.
+    auto const firstNew =
+        std::ranges::stable_partition(
+            links, [newLinks](NodeLink const& link)
+            { return newLinks && !newLinks->contains(link) && !newLinks->contains({link.second, link.first}); })
+            .begin();
+    for (auto const& [node, target] : links)
+    {
+        net.AddLink(numbers[node], numbers[target],
+                    walkWays.at(mapId)->GetPrice(node, target, node->getPathTo(target)->GetPath()),
+                    !HasWalkTo(target, node));
+    }
+
+    std::size_t const oldCount = firstNew - links.begin();
+    std::vector<std::size_t> const useless = net.RemoveUseless(oldCount);
     for (std::size_t const number : useless)
     {
         RemoveWalk(links[number].first, links[number].second);
     }
 
-    hasToSave = true;
-    LOG_INFO("playerbots", ">> Map {}: {} of {} links on foot are needed.", mapId, links.size() - useless.size(),
-             links.size());
+    LOG_INFO("playerbots", ">> Map {}: {} of {} links on foot are needed.", mapId,
+             links.size() - oldCount - useless.size(), links.size() - oldCount);
 }
 
 void TravelNodeMap::ShapeWalk(TravelNode* from, TravelNode* to)
@@ -5845,6 +5872,7 @@ void TravelNodeMap::generatePaths(std::unordered_set<TravelNode*> const& oldNode
         RemoveUselessWalks(mapId);
     }
 
+    hasToSave = true;
     removeUselessPaths();
 
     LOG_INFO("playerbots", "-Restoring the old links that are still needed");

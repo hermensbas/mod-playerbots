@@ -328,8 +328,9 @@ bool TravelNodeWays::IsTooSteep(std::vector<WorldPosition> const& way) const
     return _generator.IsTooSteep(ToNav(way));
 }
 
-float TravelNodeWays::GetPrice(TravelNode* from, TravelNode* to, std::vector<WorldPosition> const& way)
+float TravelNodeWays::GetPrice(TravelNode* from, TravelNode* to, std::vector<WorldPosition> const& way) const
 {
-    std::vector<WayPoint> const& own = FindWay(MakePair(from, to));
-    return own.empty() ? _generator.GetPrice(ToNav(way)) : _generator.GetPrice(own);
+    auto const own = _ways.find(MakePair(from, to));
+    bool const isOwn = own != _ways.end() && !own->second.empty();
+    return isOwn ? _generator.GetPrice(own->second) : _generator.GetPrice(ToNav(way));
 }
