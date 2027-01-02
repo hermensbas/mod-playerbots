@@ -3695,6 +3695,10 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
                !(canDive && (point - destination).length() < BotPathGenerator::MAX_DIVE_DISTANCE);
     };
 
+    // For the log: the walk that came nearest to the destination.
+    float tailGap = FLT_MAX;
+    std::string tailEnd;
+
     // The walk from an end node to the destination, or empty when the bot does not arrive there.
     auto const searchTailPath = [&](TravelNode* endNode) -> std::vector<WorldPosition>
     {
@@ -3702,6 +3706,7 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
 
         if (isPocketWithout(toPoint(endNodePosition)))
         {
+            tailEnd = ", closed place";
             return {};
         }
 
@@ -3718,6 +3723,15 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
         if (endPos.IsReachedBy(tailPath, 1.0f, unit))
         {
             return tailPath;
+        }
+
+        if (!tailPath.empty() && endPos.distance(tailPath.back()) < tailGap)
+        {
+            WorldPosition const& last = tailPath.back();
+            tailGap = endPos.distance(last);
+            tailEnd = Acore::StringFormat(", walk from node {} ends {:.1f} yards before it at ({:.0f},{:.0f},{:.0f})",
+                                          endNode->GetId(), tailGap, last.GetPositionX(), last.GetPositionY(),
+                                          last.GetPositionZ());
         }
 
         // Underwater legs often fail on the sea floor but succeed from the surface — retry there.
@@ -3911,7 +3925,8 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
 
     s_lastRouteFailReason = "noReach:" + std::to_string(pairsNoReach) + " noAstar:" + std::to_string(pairsNoAstar) +
                             " tailFail:" + std::to_string(tailFails) + " beginFail:" + std::to_string(beginFails) +
-                            " (s:" + std::to_string(startNodes.size()) + " e:" + std::to_string(endNodes.size()) + ")";
+                            " (s:" + std::to_string(startNodes.size()) + " e:" + std::to_string(endNodes.size()) + ")" +
+                            tailEnd;
     return TravelNodeRoute();
 }
 
