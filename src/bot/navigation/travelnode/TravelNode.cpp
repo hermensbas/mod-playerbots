@@ -3590,6 +3590,145 @@ std::string const& TravelNodeMap::GetLastRouteFailReason()
     return s_lastRouteFailReason;
 }
 
+namespace
+{
+// A path on the water ends as deep as the bot swims, deeper on a mount (BotPathGenerator::SetWaterHeight).
+constexpr float MAX_SWIM_DEPTH = 5.0f;
+constexpr float MAX_STEP = 2.0f;
+
+/// The last walks of a journey: from the travel nodes around the destination to the destination itself.
+class LastWalks
+{
+public:
+    /// Looks once whether the destination is in a closed place.
+    LastWalks(WorldPosition const& startPos, WorldPosition const& endPos, Unit* unit);
+
+    /// The walk from this node, or empty when the bot does not arrive. `mustArrive`: also through enemies.
+    std::vector<WorldPosition> const& Find(TravelNode* node, bool mustArrive);
+    /// Did the bot not arrive from this node, when it keeps away from enemies?
+    [[nodiscard]] bool HasFailed(TravelNode* node) const;
+    /// For the log: where the walk ends that came nearest to the destination.
+    [[nodiscard]] std::string const& GetEnd() const { return _end; }
+
+private:
+    /// Is the destination in a closed place, and this point outside of it?
+    [[nodiscard]] bool IsOutside(WorldPosition const& position) const;
+    /// The search for `Find`.
+    std::vector<WorldPosition> Search(TravelNode* node, bool mustArrive);
+
+    WorldPosition _endPos;
+    Unit* _unit;
+    bool _isSameMap;
+    // Many places have no way in for a walker: a roof, a ledge, a peak. The search for one takes long, because it
+    // looks everywhere. Only a node inside such a pocket (a portal, a lift) has a walk to the destination, or a dive.
+    std::optional<BotPathGenerator> _pocket;
+    G3D::Vector3 _destination;
+    bool _canDive = false;
+    // A bot that cannot walk to a node needs the same walks once more, for its hearthstone. Each one is only searched
+    // once.
+    std::map<std::pair<TravelNode*, bool>, std::vector<WorldPosition>> _walks;
+    float _gap = FLT_MAX;
+    std::string _end;
+};
+
+LastWalks::LastWalks(WorldPosition const& startPos, WorldPosition const& endPos, Unit* unit)
+    : _endPos(endPos),
+      _unit(unit),
+      _isSameMap(startPos.GetMapId() == endPos.GetMapId()),
+      _destination(endPos.GetPositionX(), endPos.GetPositionY(), endPos.GetPositionZ())
+{
+    if (!unit || unit->GetMapId() != endPos.GetMapId())
+    {
+        return;
+    }
+
+    _destination = BotPathGenerator::RaiseToSeaFloor(unit, _destination);
+    _canDive = WorldPosition(endPos.GetMapId(), _destination.x, _destination.y, _destination.z).isInWater();
+    if (!_pocket.emplace(unit).FindPocket(_destination))
+    {
+        _pocket.reset();
+    }
+}
+
+std::vector<WorldPosition> const& LastWalks::Find(TravelNode* node, bool mustArrive)
+{
+    auto const [walk, isNew] = _walks.try_emplace({node, mustArrive});
+    if (isNew)
+    {
+        walk->second = Search(node, mustArrive);
+    }
+
+    return walk->second;
+}
+
+bool LastWalks::HasFailed(TravelNode* node) const
+{
+    auto const walk = _walks.find({node, false});
+    return walk != _walks.end() && walk->second.empty() && !IsOutside(*node->getPosition());
+}
+
+bool LastWalks::IsOutside(WorldPosition const& position) const
+{
+    G3D::Vector3 const point(position.GetPositionX(), position.GetPositionY(), position.GetPositionZ());
+    return _pocket && !_pocket->IsInPocket(point) &&
+           !(_canDive && (point - _destination).length() < BotPathGenerator::MAX_DIVE_DISTANCE);
+}
+
+std::vector<WorldPosition> LastWalks::Search(TravelNode* node, bool mustArrive)
+{
+    WorldPosition nodePosition = *node->getPosition();
+    if (IsOutside(nodePosition))
+    {
+        _end = ", closed place";
+        return {};
+    }
+
+    // Cross-map: the mover's map changes mid-route, so a live tail can't be computed from here; the
+    // route is re-resolved after the transition.
+    if (!_isSameMap)
+    {
+        return {nodePosition, _endPos};
+    }
+
+    // Somebody behind a counter or on a small platform: as near as this, the bot can talk to them. But a walk that ends
+    // at the right place is better.
+    constexpr float NEARLY_THERE = 3.0f;
+    float const reach = mustArrive ? NEARLY_THERE : 1.0f;
+
+    // Same-map travel: the tail must be a live navmesh path from the end node to the destination that
+    // actually arrives; otherwise this end node is unusable — move on to the next one.
+    std::vector<WorldPosition> path = _endPos.getPathFromPath({nodePosition}, _unit, /*maxAttempt*/ 0, mustArrive);
+    if (_endPos.IsReachedBy(path, reach, _unit))
+    {
+        return path;
+    }
+
+    if (!path.empty() && _endPos.distance(path.back()) < _gap)
+    {
+        WorldPosition const& last = path.back();
+        _gap = _endPos.distance(last);
+        _end = Acore::StringFormat(", walk from node {} ends {:.1f} yards before it at ({:.0f},{:.0f},{:.0f})",
+                                   node->GetId(), _gap, last.GetPositionX(), last.GetPositionY(), last.GetPositionZ());
+    }
+
+    // Underwater legs often fail on the sea floor but succeed from the surface — retry there.
+    WorldPosition surfaceNode = nodePosition;
+    WorldPosition surfaceEnd = _endPos;
+    bool const isNodeRaised = surfaceNode.setAtWaterSurface();
+    bool const isEndRaised = surfaceEnd.setAtWaterSurface();
+    if (isNodeRaised || isEndRaised)
+    {
+        path = surfaceEnd.getPathFromPath({surfaceNode}, _unit, /*maxAttempt*/ 0, mustArrive);
+        if (surfaceEnd.isPathTo(path, reach, isEndRaised ? MAX_SWIM_DEPTH : MAX_STEP))
+        {
+            return path;
+        }
+    }
+
+    return {};
+}
+}  // namespace
+
 TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition endPos,
                                         std::vector<WorldPosition>& startPath, std::vector<WorldPosition>& endPath,
                                         Unit* unit)
@@ -3613,9 +3752,6 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
 
     // getNodes returns the list distance-sorted; keep the closest few.
     constexpr size_t MAX_CANDIDATE_NODES = 5;
-    // A path on the water ends as deep as the bot swims, deeper on a mount (BotPathGenerator::SetWaterHeight).
-    constexpr float MAX_SWIM_DEPTH = 5.0f;
-    constexpr float MAX_STEP = 2.0f;
     if (startNodes.size() > MAX_CANDIDATE_NODES)
     {
         startNodes.resize(MAX_CANDIDATE_NODES);
@@ -3672,100 +3808,25 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
         return route;
     };
 
-    // Many places have no way in for a walker: a roof, a ledge, a peak. The search for one takes long, because it
-    // looks everywhere. Only a node inside such a pocket (a portal, a lift) has a walk to the destination, or a dive.
-    auto const toPoint = [](WorldPosition const& position)
-    { return G3D::Vector3(position.GetPositionX(), position.GetPositionY(), position.GetPositionZ()); };
-    G3D::Vector3 destination = toPoint(endPos);
-    std::optional<BotPathGenerator> pocket;
-    bool canDive = false;
-    if (unit && unit->GetMapId() == endPos.GetMapId())
+    // The bot keeps away from enemies. Only when it does not arrive from any of these nodes, it goes through them: the
+    // next node often has a clean way.
+    LastWalks walks(startPos, endPos, unit);
+    std::vector<std::pair<TravelNode*, bool>> candidates;
+    for (bool const mustArrive : {false, true})
     {
-        destination = BotPathGenerator::RaiseToSeaFloor(unit, destination);
-        canDive = WorldPosition(endPos.GetMapId(), destination.x, destination.y, destination.z).isInWater();
-        if (!pocket.emplace(unit).FindPocket(destination))
+        for (TravelNode* endNode : endNodes)
         {
-            pocket.reset();
+            candidates.emplace_back(endNode, mustArrive);
         }
     }
 
-    auto const isPocketWithout = [&](G3D::Vector3 const& point)
+    for (auto const& [endNode, mustArrive] : candidates)
     {
-        return pocket && !pocket->IsInPocket(point) &&
-               !(canDive && (point - destination).length() < BotPathGenerator::MAX_DIVE_DISTANCE);
-    };
-
-    // For the log: the walk that came nearest to the destination.
-    float tailGap = FLT_MAX;
-    std::string tailEnd;
-
-    // The walk from an end node to the destination, or empty when the bot does not arrive there.
-    auto const searchTailPath = [&](TravelNode* endNode) -> std::vector<WorldPosition>
-    {
-        WorldPosition endNodePosition = *endNode->getPosition();
-
-        if (isPocketWithout(toPoint(endNodePosition)))
+        if (mustArrive && !walks.HasFailed(endNode))
         {
-            tailEnd = ", closed place";
-            return {};
+            continue;
         }
 
-        // Cross-map: the mover's map changes mid-route, so a live tail can't be computed from here; the
-        // route is re-resolved after the transition.
-        if (startPos.GetMapId() != endPos.GetMapId())
-        {
-            return {endNodePosition, endPos};
-        }
-
-        // Same-map travel: the tail must be a live navmesh path from the end node to the destination that
-        // actually arrives; otherwise this end node is unusable — move on to the next one.
-        std::vector<WorldPosition> tailPath = endNodePosition.getPathTo(endPos, unit);
-        if (endPos.IsReachedBy(tailPath, 1.0f, unit))
-        {
-            return tailPath;
-        }
-
-        if (!tailPath.empty() && endPos.distance(tailPath.back()) < tailGap)
-        {
-            WorldPosition const& last = tailPath.back();
-            tailGap = endPos.distance(last);
-            tailEnd = Acore::StringFormat(", walk from node {} ends {:.1f} yards before it at ({:.0f},{:.0f},{:.0f})",
-                                          endNode->GetId(), tailGap, last.GetPositionX(), last.GetPositionY(),
-                                          last.GetPositionZ());
-        }
-
-        // Underwater legs often fail on the sea floor but succeed from the surface — retry there.
-        WorldPosition surfaceNode = endNodePosition;
-        WorldPosition surfaceEnd = endPos;
-        bool const isNodeRaised = surfaceNode.setAtWaterSurface();
-        bool const isEndRaised = surfaceEnd.setAtWaterSurface();
-        if (isNodeRaised || isEndRaised)
-        {
-            tailPath = surfaceNode.getPathTo(surfaceEnd, unit);
-            if (surfaceEnd.isPathTo(tailPath, 1.0f, isEndRaised ? MAX_SWIM_DEPTH : MAX_STEP))
-            {
-                return tailPath;
-            }
-        }
-
-        return {};
-    };
-
-    // A bot that cannot walk to a node needs the same walks once more, for its hearthstone.
-    std::unordered_map<TravelNode*, std::vector<WorldPosition>> tailPaths;
-    auto const findTailPath = [&](TravelNode* endNode) -> std::vector<WorldPosition> const&
-    {
-        auto itr = tailPaths.find(endNode);
-        if (itr == tailPaths.end())
-        {
-            itr = tailPaths.emplace(endNode, searchTailPath(endNode)).first;
-        }
-
-        return itr->second;
-    };
-
-    for (TravelNode* endNode : endNodes)
-    {
         // Tail leg, computed once per end node and shared by every
         // start candidate.
         std::vector<WorldPosition> tailPath;
@@ -3828,7 +3889,7 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
                 std::vector<WorldPosition> landPath;
                 if (startNode == endNode)
                 {
-                    landPath = findTailPath(endNode);
+                    landPath = walks.Find(endNode, mustArrive);
                     if (landPath.empty())
                     {
                         continue;
@@ -3842,10 +3903,10 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
 
             if (tailPath.empty())
             {
-                tailPath = findTailPath(endNode);
+                tailPath = walks.Find(endNode, mustArrive);
                 if (tailPath.empty())
                 {
-                    ++tailFails;
+                    tailFails += mustArrive || !walks.HasFailed(endNode);
                     break;
                 }
             }
@@ -3911,7 +3972,12 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
                 continue;
             }
 
-            std::vector<WorldPosition> const tailPath = findTailPath(endNode);
+            std::vector<WorldPosition> tailPath = walks.Find(endNode, /*mustArrive*/ false);
+            if (tailPath.empty() && walks.HasFailed(endNode))
+            {
+                tailPath = walks.Find(endNode, /*mustArrive*/ true);
+            }
+
             if (tailPath.empty())
             {
                 continue;
@@ -3926,7 +3992,7 @@ TravelNodeRoute TravelNodeMap::getRoute(WorldPosition startPos, WorldPosition en
     s_lastRouteFailReason = "noReach:" + std::to_string(pairsNoReach) + " noAstar:" + std::to_string(pairsNoAstar) +
                             " tailFail:" + std::to_string(tailFails) + " beginFail:" + std::to_string(beginFails) +
                             " (s:" + std::to_string(startNodes.size()) + " e:" + std::to_string(endNodes.size()) + ")" +
-                            tailEnd;
+                            walks.GetEnd();
     return TravelNodeRoute();
 }
 
@@ -4003,8 +4069,11 @@ TravelPath TravelNodeMap::getFullPath(WorldPosition startPos, WorldPosition endP
     TravelPath movePath;
     std::vector<WorldPosition> beginPath, endPath;
 
+    // A goal that is near: the bot walks there, and not first to a travel node, out of the mine and back in again.
+    constexpr float NEAR_GOAL = 150.0f;
     endPos = endPos.GetSpotToUse(startPos, unit);
-    beginPath = endPos.getPathFromPath({startPos}, unit);
+    beginPath = endPos.getPathFromPath({startPos}, unit, /*maxAttempt*/ 0,
+                                       /*mustArrive*/ startPos.distance(endPos) < NEAR_GOAL);
 
     // Tight accept (10y, was spellDistance 28.5y): a probe that stops 20+y
     // short — behind a wall inside a tree trunk — must NOT count as

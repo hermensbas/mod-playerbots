@@ -299,8 +299,10 @@ public:
     std::vector<WorldPosition> getPathStepFrom(WorldPosition startPos, Unit* bot);
     /// One search for a way to here.
     std::vector<WorldPosition> getPathStepFrom(WorldPosition startPos, BotPathGenerator& pathfinder);
-    /// Goes on with a way to here, with several searches. `maxAttempt`: how many, 0 = as in the settings.
-    std::vector<WorldPosition> getPathFromPath(std::vector<WorldPosition> startPath, Unit* bot, uint8 maxAttempt = 0);
+    /// Goes on with a way to here, with several searches. `maxAttempt`: how many, 0 = as in the settings. `mustArrive`:
+    /// for the last walk of a journey (BotPathGenerator::SetMustArrive).
+    std::vector<WorldPosition> getPathFromPath(std::vector<WorldPosition> startPath, Unit* bot, uint8 maxAttempt = 0,
+                                               bool mustArrive = false);
     /// The way to here with the largest searches, for a bot that would give up its trip otherwise. Empty when it does
     /// not arrive. Too slow for anything else.
     std::vector<WorldPosition> GetPathOfLastTry(WorldPosition startPos, Unit* bot);

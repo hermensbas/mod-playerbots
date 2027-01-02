@@ -66,6 +66,9 @@ public:
     void SetTravelNodeGeneration();
     /// For the plan of a journey: it goes far, so the search goes more straight to the goal.
     void SetPlan(bool isPlan) { _isPlan = isPlan; }
+    /// For the last walk of a journey: when the search runs out of nodes, it goes on with less cost for the ground near
+    /// creatures. In a mine or a camp nearly all ground is near one, and the goal is among them.
+    void SetMustArrive();
     /// Keep the heights of the navmesh in the path. By default each point moves to the height where
     /// the source can stand (ground or water surface). A route that is planned for another unit
     /// through a temporary source keeps the navmesh heights.
@@ -161,7 +164,7 @@ private:
     dtQueryFilter _filter;  // use single filter for all movements, update it when needed
 
     std::unordered_set<dtPolyRef> _pocket;  // the polys of the last FindPocket, empty when it found none
-    bool _isLastTry = false;
+    bool _canLowerCost = false;
     bool _isPlan = false;
     bool _isWayFound = false;  // the search got to the end, also when the way is too long for one path
 

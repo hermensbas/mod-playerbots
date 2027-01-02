@@ -890,7 +890,7 @@ bool WorldPosition::cropPathTo(std::vector<WorldPosition>& path, float maxDistan
 // A sequential series of pathfinding attempts. Returns the complete path and if the patfinder eventually found a way to
 // the destination.
 std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosition> startPath, Unit* bot,
-                                                          uint8 maxAttempt)
+                                                          uint8 maxAttempt, bool mustArrive)
 {
     if (!maxAttempt)
     {
@@ -938,6 +938,11 @@ std::vector<WorldPosition> WorldPosition::getPathFromPath(std::vector<WorldPosit
     UseLargeSearchToGenerate(path);
     // The links of the travel nodes are no plan: bots follow them.
     path.SetPlan(!sTravelNodeMap.IsGenerating());
+    if (mustArrive)
+    {
+        path.SetMustArrive();
+    }
+
     // As in getPathStepFrom: a temporary source keeps the navmesh heights.
     path.SetIgnoreNormalization(pathUnit != bot);
 

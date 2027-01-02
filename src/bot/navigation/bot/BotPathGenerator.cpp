@@ -476,6 +476,12 @@ void BotPathGenerator::SetLastTry()
     UseLargeSearch(SearchKind::LastTry);
 }
 
+void BotPathGenerator::SetMustArrive()
+{
+    // Dungeons have no such marks (SetAvoidAreaAction), so the same search would run again.
+    _canLowerCost = !_source->GetMap()->Instanceable();
+}
+
 void BotPathGenerator::SetTravelNodeGeneration()
 {
     _maxPoints = uint32(sPlayerbotAIConfig.PathSearchTravelNodeMaxYards / SMOOTH_PATH_STEP_SIZE);
@@ -493,7 +499,7 @@ void BotPathGenerator::UseLargeSearch(SearchKind kind)
     }
 
     _navMeshQuery = query;
-    _isLastTry = true;
+    _canLowerCost = true;
 }
 
 bool BotPathGenerator::CalculatePath(float destX, float destY, float destZ, bool forceDest)
@@ -1066,9 +1072,9 @@ dtStatus BotPathGenerator::FindPolys(dtPolyRef startPoly, dtPolyRef endPoly, flo
     dtStatus result = DT_FAILURE;
     // The mob areas make a path go around mobs, also when it begins or ends in such an area (as in cmangos).
     // With their full cost a search can spend its node pool outside of them, and end on the nearest cheap poly
-    // (the hill above a cave, another level). The last try goes on with a lower cost then, and at last as on
-    // normal ground.
-    bool const canLowerCost = _isLastTry && dtVdist(startPoint, endPoint) < LOWER_COST_MAX_DISTANCE;
+    // (the hill above a cave, another level). The last try and the last walk of a journey (SetMustArrive) go
+    // on with a lower cost then, and at last as on normal ground.
+    bool const canLowerCost = _canLowerCost && dtVdist(startPoint, endPoint) < LOWER_COST_MAX_DISTANCE;
     for (auto const& [proximityCost, aggroCost] : MOB_AREA_COSTS)
     {
         _filter.setAreaCost(NAV_AREA_MOB_PROXIMITY, proximityCost);
