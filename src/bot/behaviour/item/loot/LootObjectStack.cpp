@@ -7,7 +7,7 @@
 #include "LootObjectStack.h"
 #include "DBCStores.h"
 #include "Group.h"
-#include "LootMgr.h"
+#include "LootStore.h"
 #include "Object.h"
 #include "ObjectAccessor.h"
 #include "Playerbots.h"

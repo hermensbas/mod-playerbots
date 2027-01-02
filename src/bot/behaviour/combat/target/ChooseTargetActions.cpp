@@ -10,6 +10,7 @@
 #include "Event.h"
 #include "GrindTargetValue.h"
 #include "LootObjectStack.h"
+#include "LootStore.h"
 #include "NewRpgHelpers.h"
 #include "NewRpgStrategy.h"
 #include "Playerbots.h"

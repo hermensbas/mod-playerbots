@@ -5,6 +5,7 @@
  */
 
 #include "LootValues.h"
+#include "LootStore.h"
 #include "Playerbots.h"
 
 LootTemplateAccess const* GetLootTemplate(ObjectGuid guid, LootType type)

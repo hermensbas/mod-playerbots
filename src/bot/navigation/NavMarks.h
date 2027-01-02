@@ -14,7 +14,7 @@ class Map;
 
 // Ground of 50 to 60 degrees. The map generator gives a steep poly this flag next to NAV_GROUND. Map data
 // without the flag works too: a bot then also walks on steep ground.
-constexpr uint16 BOT_NAV_GROUND_STEEP = NAV_UNUSED1;
+constexpr uint16 BOT_NAV_GROUND_STEEP = NAV_GROUND_STEEP;
 
 /// Areas of the walking map that only the searches of the module know. The core ignores them: for its filter all areas
 /// cost the same, so a creature walks as before.
