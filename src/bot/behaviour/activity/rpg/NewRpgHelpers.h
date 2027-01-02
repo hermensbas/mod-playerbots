@@ -64,7 +64,8 @@ bool CanHandOver(Player* bot, Object const* object, Quest const* quest);
 bool WantsToHandOver(Player* bot, Object const* object, Quest const* quest);
 /// Can the bot do this quest? Not one that is too hard, or for a group that it does not have.
 bool IsQuestCapableDoing(Player* bot, Quest const* quest);
-/// Is there a place in the world for each thing that the quest asks for?
+/// Do we know a place in the world for each thing that the quest asks for? Without one a bot can still be lucky, for
+/// example when the creature comes in an event.
 bool HasPlaceForEachPart(uint32 questId);
 /// Bots do not take these. An escort ends with the event of a script, and nothing else tells what to do: no place to
 /// find, nobody to talk to, no item to use. The flag alone is not enough, normal quests have it too.

@@ -840,8 +840,7 @@ bool IsQuestCapableDoing(Player* bot, Quest const* quest)
         return false;
     }
 
-    // Not in cmangos, which takes them all: nobody ever finished these, and they filled the quest log.
-    return !IsEscortQuest(quest) && !IsVehicleQuest(quest->GetQuestId()) && HasPlaceForEachPart(quest->GetQuestId());
+    return !IsEscortQuest(quest) && !IsVehicleQuest(quest->GetQuestId());
 }
 
 bool IsEscortQuest(Quest const* quest)
@@ -1095,8 +1094,13 @@ void CleanQuestLog(PlayerbotAI* botAI)
     {
         Acore::Containers::RandomShuffle(slots);
         // In cmangos only random, and then one in four goes within a minute after the bot took it. Those that it has
-        // longest are often the ones that it cannot do.
-        std::ranges::stable_sort(slots, {}, [&](uint16 slot) { return since[bot->GetQuestSlotQuestId(slot)]; });
+        // longest are often the ones that it cannot do. Before these go the quests that hardly any bot ever finishes.
+        std::ranges::stable_sort(slots, {},
+                                 [&](uint16 slot)
+                                 {
+                                     uint32 const questId = bot->GetQuestSlotQuestId(slot);
+                                     return std::pair(HasPlaceForEachPart(questId), since[questId]);
+                                 });
         std::erase_if(
             slots,
             [&](uint16 slot)

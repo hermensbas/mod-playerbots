@@ -741,8 +741,8 @@ bool IsForSale(uint32 itemId)
            item->Bonding != BIND_QUEST_ITEM && item->Bonding != BIND_QUEST_ITEM1;
 }
 
-/// The quests with a part that a bot can do nowhere: nothing in the world drops the item and nobody can sell it, or the
-/// creature that counts has no place. For example the quests of a battleground.
+/// The quests with a part that has no place that we know: nothing in the world drops the item and nobody can sell it,
+/// or the creature that counts stands nowhere. For example the quests of a battleground.
 std::unordered_set<uint32> BuildQuestsWithoutPlace()
 {
     std::unordered_set<uint32> quests;
