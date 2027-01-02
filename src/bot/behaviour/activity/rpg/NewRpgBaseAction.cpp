@@ -1191,6 +1191,13 @@ bool IsOpenedByItem(GameObject* go, uint32 itemEntry)
     return false;
 }
 
+/// Do the conditions of the spell name this object? For example the ground where a shovel finds ore.
+bool IsNamedBySpell(Player* bot, GameObject* go, SpellEffectInfo const& effect)
+{
+    ConditionList const* conditions = effect.ImplicitTargetConditions;
+    return conditions && sConditionMgr->IsObjectMeetToConditions(go, bot, *conditions);
+}
+
 /// Is this object there, and on the list?
 bool IsNeededObject(Player* bot, GameObject* go, std::unordered_set<int32> const& entries)
 {
@@ -3487,7 +3494,8 @@ bool NewRpgBaseAction::TryUseQuestItem(ObjectGuid& pursuedGO, ObjectGuid& pursue
                 }
 
                 // Often a creature counts that comes out of the object, such as a prisoner in a cage.
-                return needs.entries.contains(-int32(go->GetEntry())) || IsOpenedByItem(go, itemEntry);
+                return needs.entries.contains(-int32(go->GetEntry())) || IsOpenedByItem(go, itemEntry) ||
+                       (!picksObject && IsNamedBySpell(bot, go, effect));
             };
 
             // commitment first
