@@ -135,8 +135,9 @@ bool MoveLongStuckTrigger::IsStuck()
         return false;
     }
 
-    // So does a bot on its own mount, for example over the void of Outland. In the air it can only be stuck by time.
-    if (!botAI->IsAirborne() && IsOutsideNavMesh(bot))
+    // So does a bot on its own mount, for example over the void of Outland, and a ship or a zeppelin on the open sea.
+    // There it can only be stuck by time.
+    if (!botAI->IsAirborne() && !bot->GetTransport() && IsOutsideNavMesh(bot))
     {
         return true;
     }
