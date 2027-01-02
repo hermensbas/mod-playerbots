@@ -13,16 +13,16 @@ It comes with the bots, in the folder [`add-ons/multibot`](../add-ons/multibot/R
 **How the clicks work**
 
 ```
- the menu is open                the menu is closed
+ the menu is closed                       the menu is open
 
-    [ Guard  ]
-    [ Stay   ] <- Right-Click
-    [ Follow ]
-    [ Stay   ]                      [ Stay   ] <- Left-Click: they stay
-    [ Orders ]                      [ Orders ]
+                                             [ Guard  ]
+                                             [ Stay   ] <- Right-Click: this one above the button
+    [ Stay   ] <- Left-Click: they stay      [ Follow ]
+        |                                        |
+    ( Orders ) <- Right-Click: the menu      ( Orders )
 ```
 
-- **Right-Click on a button** opens its menu. **Left-Click in the menu** does something.
+- **A round button opens a menu** with Right-Click. **A square button does something** with Left-Click.
 - **Right-Click in the menu** keeps that thing above the button. From then on one Left-Click is enough.
 
 **What you can do with it**

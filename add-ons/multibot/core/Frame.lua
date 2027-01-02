@@ -1,5 +1,7 @@
 -- FRAME: a frame of the client with some methods of our own. All places are counted from the lower right corner.
-local Frame = {}
+local Frame = {
+    gap = 6 -- from a round button to what stands above it
+}
 
 function MultiBot.newFrame(parent, x, y, size, width, height)
     local frame = CreateFrame("Frame", nil, parent)
@@ -62,8 +64,8 @@ function Frame:choose(button)
 end
 
 -- A square button with an icon. onLeft(button) and onRight(button) are for the two mouse buttons.
-function Frame:addButton(key, x, y, icon, tip, onLeft, onRight)
-    local button = MultiBot.newButton(self, x, y, self.size, icon, tip)
+function Frame:addButton(key, x, y, icon, tip, onLeft, onRight, size)
+    local button = MultiBot.newButton(self, x, y, size or self.size, icon, tip)
     button.onLeft, button.onRight = onLeft, onRight
     self.buttons[key] = button
     return button
@@ -93,13 +95,15 @@ function Frame:addItem(key, column, row, icon, tip, onLeft, onRight)
     return self:addButton(key, column * step, row * step, icon, tip, onLeft, onRight)
 end
 
--- A menu above a button, closed at first, with items of the size self.itemSize. Returns the menu and the button. onLeft,
--- leftTip: see Button:setMenu.
+-- A menu above a round button, closed at first, with items of the size self.itemSize. Returns the menu and the button.
+-- onLeft, leftTip: see Button:setMenu.
 function Frame:addMenu(key, x, icon, tip, onLeft, leftTip)
     local size = self.itemSize
-    local menu = self:addFrame(key, x + (size - self.size) / 2, self.size + 2, size)
+    local menu = self:addFrame(key, x + (size - self.size) / 2, self.size + self.gap, size)
     menu:Hide()
     local button = self:addButton(key, x, 0, icon, tip)
     button:setMenu(menu, onLeft, leftTip)
+    button:makeRound()
+    button:addLine()
     return menu, button
 end

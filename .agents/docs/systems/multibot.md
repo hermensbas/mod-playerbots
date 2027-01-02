@@ -58,9 +58,11 @@ bars of a few classes.
 - **Right-Click opens every menu** (`Button:setMenu`), Left-Click gives the order of the button. Right-Click on something in
   a menu puts it in the slot above the button (`Button:addSlot`, `Button:allowDefaults`). A slot is never empty: `ui/Bar.lua`
   has the first choice of each menu. No slot: the raid icons, the list of bots and the gear.
+- **Round opens a menu, square does something** (`Button:makeRound`, which every `Frame:addMenu` uses). A gold line goes from
+  the round button to what stands above it (`Button:addLine`): the slot, or the open menu at the same place. The client cuts
+  the picture round itself, so it needs a picture of 64 x 64.
 - **Each menu button has a picture of its own,** not one of something in its menu, and not that of another menu button. The
-  only exception is the star of the raid icons. A button that opens a menu is about 10% smaller than the
-  items of that menu and the slot (`itemSize`): those are what the player clicks.
+  only exception is the star of the raid icons.
 - **Only settings that differ from their default are saved,** so a new default reaches all players (`core/Settings.lua`).
 - **Lazy.** Ask a bot only for what the player sees now (`Bot:needStrategies`), or when a window opens. At a login, or when a
   bot joins, only `bot list` to the server. What works without a click is off at first, and stands in the options.

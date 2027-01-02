@@ -145,7 +145,9 @@ local function addChoices(key, y, icon, tip, choices, onLeft, leftTip)
             choice[3](choice[1])
         end)
     end
-    control:addButton(key, 0, y, icon, tip):setMenu(row, onLeft, leftTip)
+    local button = control:addButton(key, 0, y, icon, tip)
+    button:setMenu(row, onLeft, leftTip)
+    button:makeRound()
 end
 
 local function setClass(name, icon)
@@ -204,20 +206,21 @@ local function addInvite()
     addChoices("Invite", 60, "achievement_reputation_02", tips.units.invite, choices)
 end
 
--- All characters of the account: log in or log out. They stand between the scroll and the first bot. The list begins above
--- the slots of the other buttons, because the bar of a bot would cover those.
-local function addAll()
+-- All characters of the account: log in or log out. They stand between the scroll and the first bot, at the height of the
+-- slots.
+local function addAll(y)
     local banner = UnitFactionGroup("player") == "Horde" and "orc" or "human"
-    local all = frame:addFrame("All", -2, -36, 28)
+    local all = frame:addFrame("All", -2, y, 28)
     all:addButton("LogIn", 0, 0, "inv_misc_tournaments_banner_" .. banner, tips.units.loginall,
         function() MultiBot.command(".playerbot bot add *") end)
     all:addButton("LogOut", -34, 0, "Interface\\Buttons\\UI-GroupLoot-Pass-Up", tips.units.logoutall,
         function() MultiBot.command(".playerbot bot remove *") end)
 end
 
--- Adds the list to the bar of the add-on.
+-- Adds the list to the bar of the add-on. It begins above the slots, because the bar of a bot would cover those.
 function Units:addTo(bar)
-    frame = bar:addFrame("Units", 0, 68, 32)
+    local height = bar.itemSize + 2
+    frame = bar:addFrame("Units", -2, bar.size + bar.gap + height, 32)
     frame:Hide()
     frame:SetScript("OnShow", function() Units:refresh() end)
     for i = 1, ROWS do
@@ -228,12 +231,15 @@ function Units:addTo(bar)
     addFilter()
     addRosters()
     addInvite()
-    addAll()
+    addAll(-height)
 
     local place = control:addFrame("Pages", 0, 92, 28, 80, 20)
     pages = MultiBot.newPages(place, -60, 0, 0, 4, 0, ROWS, showRows)
 
-    bar:addButton("Units", 0, 0, "inv_scroll_04", tips.units.master):setMenu(frame, readAgain, tips.left.units)
+    local button = bar:addButton("Units", 0, 0, "inv_scroll_04", tips.units.master)
+    button:setMenu(frame, readAgain, tips.left.units)
+    button:makeRound()
+    button:addLine()
 end
 
 end)

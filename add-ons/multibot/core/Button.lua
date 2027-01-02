@@ -1,4 +1,5 @@
--- BUTTON: a square button with an icon and a tooltip. A button that is not lit is gray and has no border.
+-- BUTTON: a square button with an icon and a tooltip. A button that is not lit is gray and has no border. A button that
+-- opens a menu is round.
 local Button = {}
 
 function MultiBot.newButton(parent, x, y, size, icon, tip, template)
@@ -81,9 +82,16 @@ end
 
 function Button:draw()
     local shown = self.default or self
-    self.picture:SetTexture(shown.icon)
+    if not self.isRound then
+        self.picture:SetTexture(shown.icon)
+    elseif self.roundIcon ~= shown.icon then
+        self.roundIcon = shown.icon
+        SetPortraitToTexture(self.picture, shown.icon) -- the client cuts it round
+    end
     self.picture:SetDesaturated(shown.isGray)
-    if shown.isLit then
+    if self.isRound then
+        self.border:SetDesaturated(shown.isGray)
+    elseif shown.isLit then
         self.border:Show()
     else
         self.border:Hide()
@@ -92,6 +100,46 @@ function Button:draw()
     if self.main and self.main.default == self then
         self.main:draw()
     end
+end
+
+-- ROUND: a button that opens a menu, with a gold ring --
+
+function Button:makeRound()
+    self.isRound = true
+    local ground = self:CreateTexture(nil, "BACKGROUND") -- dark, because some pictures are partly transparent
+    ground:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    ground:SetPoint("TOPLEFT", 1, -1)
+    ground:SetPoint("BOTTOMRIGHT", -1, 1)
+
+    self.picture:SetDrawLayer("BORDER")
+    self.picture:ClearAllPoints()
+    self.picture:SetPoint("TOPLEFT", 1, -1)
+    self.picture:SetPoint("BOTTOMRIGHT", -1, 1)
+    self.border:SetTexture(MultiBot.icon("ring"))
+    self.border:SetAllPoints()
+    self.border:Show()
+
+    self:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+    self:SetPushedTexture("Interface\\Minimap\\UI-Minimap-Background")
+    self:GetPushedTexture():SetAlpha(0.4)
+    self:draw()
+end
+
+-- The gold line of the talent tree, from the round button to what stands above it: the slot, or the open menu.
+function Button:addLine()
+    self.line = self:CreateTexture(nil, "BACKGROUND")
+    self.line:SetTexture("Interface\\TalentFrame\\UI-TalentBranches")
+    self.line:SetTexCoord(9 / 256, 23 / 256, 2 / 64, 26 / 64)
+    self.line:SetSize(10, self.parent.gap + 3)
+    self.line:SetPoint("BOTTOM", self, "TOP", 0, -2)
+    self.line:Hide()
+
+    self.menu:HookScript("OnShow", function() self.line:Show() end)
+    self.menu:HookScript("OnHide", function()
+        if not self.slot then
+            self.line:Hide()
+        end
+    end)
 end
 
 -- MENU --
@@ -122,12 +170,15 @@ function Button:setDefault(item)
     self:draw()
 end
 
--- A slot between the button and its menu. It always has a default, so the button itself keeps its picture and the player
--- sees what the menu is about. x, y, size: of the slot. stepX, stepY: how far the menu goes up or aside for it.
-function Button:addSlot(x, y, size, stepX, stepY)
-    self.slot = MultiBot.newButton(self.parent, x, y, size, self.icon, self.about)
-    self.slot:setMenu(self.menu)
-    self.menu:setPlace(self.menu.x + stepX, self.menu.y + stepY)
+-- A slot above the button, at the place of the first item of the menu: the player sees the open menu, or the slot. It
+-- always has a default, so the button itself keeps its picture and the player sees what the menu is about.
+function Button:addSlot()
+    local menu = self.menu
+    self.slot = MultiBot.newButton(self.parent, menu.x, menu.y, menu.size, self.icon, self.about)
+    self.slot:setMenu(menu)
+    self.line:Show()
+    menu:HookScript("OnShow", function() self.slot:Hide() end)
+    menu:HookScript("OnHide", function() self.slot:Show() end)
 end
 
 -- A check mark on the default in the menu, and on a button without a slot that has one.

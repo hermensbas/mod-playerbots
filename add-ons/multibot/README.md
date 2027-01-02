@@ -13,24 +13,25 @@ missing. **From another MultiBot:** the same. Your windows are then back at thei
 
 ## Use
 
-**It works the same everywhere:** Right-Click opens a menu, and Left-Click does something. Above each menu button is one slot
-with the thing that you use most. Right-Click in the menu puts something else there.
+**It works the same everywhere:** Right-Click opens a menu, and Left-Click does something. A round button opens a menu, a
+square one does something. Above each round button is one slot with the thing that you use most. Its menu opens at the same
+place, and Right-Click in the menu puts something else in the slot.
 
 ```
- the menu is open                the menu is closed
+ the menu is closed                       the menu is open
 
-    [ Guard  ]
-    [ Stay   ] <- Right-Click
-    [ Follow ]
-    [ Stay   ]                      [ Stay   ] <- Left-Click: they stay
-    [ Orders ]                      [ Orders ]
+                                             [ Guard  ]
+                                             [ Stay   ] <- Right-Click: this one in the slot
+    [ Stay   ] <- Left-Click: they stay      [ Follow ]
+        |                                        |
+    ( Orders ) <- Right-Click: the menu      ( Orders )
 ```
 
 | Where | Left-Click | Right-Click |
 |---|---|---|
-| Button in the bar | Its first order, or opens the menu. Hold the mouse on it to read which | Opens or closes the menu |
+| Round button | Its first order, or opens the menu. Hold the mouse on it to read which | Opens or closes the menu |
 | In a menu | Does it now | Puts it in the slot and closes the menu |
-| Slot above the button | Does it | Opens or closes the menu |
+| Slot above the button | Does it | Opens the menu |
 
 In the menu, a yellow check mark shows what is in the slot. Your choices are saved for each character. The raid icons, the
 list of your bots and the gear have no slot. In the bar of a bot there is no room for slots, so there the button itself

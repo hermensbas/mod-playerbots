@@ -1,12 +1,13 @@
--- BAR: the bar of the add-on, one row of buttons. It never changes: every button is always there, at the same place.
+-- BAR: the bar of the add-on, one row of buttons. It never changes: every button is always there, at the same place. What
+-- opens a menu is round, and what does something is square.
 -- The columns are counted from the scroll, the list of bots: the first one is -6, the last one is 7.
 MultiBot.whenReady(function()
 
 local tips = MultiBot.text.tips
 
-local STEP = 36 -- from one button to the next one
-local bar = MultiBot.newWindow("Bar", -330, 144, 30)
-bar.itemSize = 34 -- of the buttons in the menus and the slots: more than 10% larger than those of the bar
+local STEP = 38 -- from one button to the next one
+local bar = MultiBot.newWindow("Bar", -330, 144, 36)
+bar.itemSize = 34 -- of the square buttons. A round one of the same size looks smaller
 local switches = {} -- { [name] = button }
 
 local function toGroup(text)
@@ -277,14 +278,16 @@ addItems(addMenu("Loot", 3, "inv_misc_bag_10", tips.loot.master), {
     { "Auto", "inv_misc_enggizmos_19", tips.loot.auto, toTargetOrGroup("roll auto") }
 })
 
-bar:addButton("Summon", STEP * -1, 0, "ability_hunter_beastcall", tips.summon.group, toGroup("summon"))
+local middle = (bar.size - bar.itemSize) / 2
+bar:addButton("Summon", STEP * -1 - middle, middle, "ability_hunter_beastcall", tips.summon.group, toGroup("summon"), nil,
+    bar.itemSize)
 
 MultiBot.addDeveloperMenu(addMenu("Developer", 6, "inv_misc_questionmark", tips.developer.master))
 
 -- The menus of the last three buttons have more columns, which cover each other. So one closes the others.
 local LAST = { "Creator", "Developer", "Main" }
 for _, key in ipairs(LAST) do
-    bar.frames[key]:SetScript("OnShow", function()
+    bar.frames[key]:HookScript("OnShow", function()
         for _, other in ipairs(LAST) do
             if other ~= key then
                 bar.frames[other]:Hide()
@@ -301,7 +304,7 @@ for key, first in pairs({
     Loot = "Now", Quests = "Talk", Creator = "Inspect", Developer = "Info"
 }) do
     local button = bar.buttons[key]
-    button:addSlot(button.menu.x, button.menu.y, button.menu.size, 0, button.menu.size + 2)
+    button:addSlot()
     button:allowDefaults(key, first)
 end
 
