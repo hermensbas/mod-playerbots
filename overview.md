@@ -138,9 +138,10 @@ src/
 │
 ├─ command/                     the .playerbots commands of a player or an administrator
 ├─ hook/                        the door to AzerothCore: here the server calls us
-├─ config/                      reads playerbots.conf, at the start and on a reload
+│  └─ worldthread/              brings work to the world thread
 ├─ repository/                  reads from the database and writes to it
-└─ common/                      small tools that everybody uses
+├─ common/                      small tools that everybody uses
+└─ PlayerbotAIConfig            reads playerbots.conf, at the start and on a reload
 ```
 
 **Go on:** [back to the first page](README.md) · [the map of the code, for developers](.agents/docs/architecture.md)

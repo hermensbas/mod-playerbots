@@ -40,7 +40,7 @@ always, and everybody uses `PlayerbotAI`):
 
 | `src/` | |
 |---|---|
-| `hook/` | Here AzerothCore calls us |
+| `hook/` | Here AzerothCore calls us. `hook/worldthread/` brings work to the world thread |
 | `command/` | The `.playerbots` commands. Their texts are in `PlayerbotCommandHelp.h` |
 | `bootstrap/` | A bot is made and logs in. `AiFactory`: its engines, and which strategies it starts with. `generator/`: talents, gear, supplies. `login/`: `PlayerbotMgr`, each login and logout, and the bots of one player |
 | `heartbeat/` | What the server updates, again and again. `PlayerbotAI`: one bot, its turn, its state. `PlayerbotAIBase`: is it time for the next turn? `BotActivity`: which bots may think now. `population/`: the bots of the world and the level brackets |
@@ -50,8 +50,8 @@ always, and everybody uses `PlayerbotAI`):
 | `bot/navigation/` | Finds the way ([README](../../src/bot/navigation/README.md)). `bot/`: the fast search of a bot, and its way through the air. `travelnode/`: the travel nodes, and the slow and exact search that makes the ways between them. Directly in it: what both use |
 | `bot/base/` | The machine that chooses, see below. It knows nothing about the game |
 | `repository/` | The database of the module. New SQL belongs here; some managers still have their own |
-| `config/` | Reads all settings, at the start and on a reload |
-| `common/` | Small helpers. `WorldThread` brings work to the world thread, `PerfMonitor` measures |
+| `PlayerbotAIConfig` | Reads all settings, at the start and on a reload |
+| `common/` | Small helpers that more than one folder needs. `PerfMonitor` measures |
 
 You add, move or remove a folder? Change the tree in [overview.md](../../overview.md) too. The README links to it.
 
